@@ -239,7 +239,6 @@ const MarketDetailPage = () => {
             <div className="sticky top-24">
               <TradingPanel
                 outcomes={market.outcomes}
-                marketTitle={market.title}
                 endDate={market.timeLeft}
               />
             </div>

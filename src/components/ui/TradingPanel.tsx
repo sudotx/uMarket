@@ -8,16 +8,13 @@ interface Outcome {
 
 interface TradingPanelProps {
   outcomes: Outcome[];
-  marketTitle: string;
   endDate?: string;
-  resolveDate?: string;
 }
 
-const TradingPanel = ({ outcomes, marketTitle, endDate, resolveDate }: TradingPanelProps) => {
+const TradingPanel = ({ outcomes, endDate }: TradingPanelProps) => {
   const [activeTab, setActiveTab] = useState<'buy' | 'sell'>('buy');
   const [selectedOutcome, setSelectedOutcome] = useState<string>(outcomes[0]?.name || '');
   const [amount, setAmount] = useState<string>('');
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const selectedOutcomeData = outcomes.find((o) => o.name === selectedOutcome);
   const estimatedShares = amount && selectedOutcomeData
