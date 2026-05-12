@@ -1,0 +1,15 @@
+export const BASE_PM_ABI = [
+  'function marketCount() view returns (uint256)',
+  'function getNoId(uint256 marketId) pure returns (uint256)',
+  'function getMarket(uint256 marketId) view returns (uint256 yesSupply, uint256 noSupply, address resolver, bool resolved, bool outcome, uint256 pot, uint256 payoutPerShare, string desc)',
+  'function getMarkets(uint256 start, uint256 count) view returns (uint256[] marketIds, uint256[] yesSupplies, uint256[] noSupplies, address[] resolvers, bool[] resolved, bool[] outcome, uint256[] pot, uint256[] payoutPerShare, string[] descs, uint256 next)',
+  'function getUserMarkets(address user, uint256 start, uint256 count) view returns (uint256[] yesIds, uint256[] noIds, uint256[] yesBalances, uint256[] noBalances, uint256[] claimables, bool[] isResolved, bool[] tradingOpen_, uint256 next)',
+  'function tradingOpen(uint256 marketId) view returns (bool)',
+  'function impliedYesOdds(uint256 marketId) view returns (uint256 numerator, uint256 denominator)',
+  'function balanceOf(address owner, uint256 id) view returns (uint256)',
+  'function buyYes(uint256 marketId, uint256 amount, address to) payable returns (uint256 wstIn)',
+  'function buyNo(uint256 marketId, uint256 amount, address to) payable returns (uint256 wstIn)',
+  'function sellYes(uint256 marketId, uint256 amount, address to)',
+  'function sellNo(uint256 marketId, uint256 amount, address to)',
+  'function claim(uint256 marketId, address to)',
+] as const;

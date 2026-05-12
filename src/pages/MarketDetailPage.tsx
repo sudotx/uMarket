@@ -240,6 +240,7 @@ const MarketDetailPage = () => {
               <TradingPanel
                 outcomes={market.outcomes}
                 endDate={market.timeLeft}
+                marketId={marketId}
               />
             </div>
           </div>
