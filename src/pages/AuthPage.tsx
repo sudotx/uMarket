@@ -54,7 +54,7 @@ const AuthPage = () => {
                 <div className="w-full border-t border-border"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-white text-muted">or continue with</span>
+                <span className="px-4 bg-surface-alt text-muted">or continue with</span>
               </div>
             </div>
 

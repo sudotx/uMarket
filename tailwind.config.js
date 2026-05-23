@@ -8,56 +8,91 @@ export default {
   theme: {
     extend: {
       colors: {
-        // XO Market inspired palette
-        'primary': '#FF4D8D',        // Hot pink - primary accent
-        'primary-dark': '#E6447F',   // Darker pink for hover
-        'secondary': '#0A0A0A',      // Near black for text
-        'surface': '#FFFFFF',        // White surfaces
-        'surface-alt': '#FAFAFA',    // Slightly off-white
-        'border': '#E5E7EB',         // Light gray borders
-        'border-dark': '#D1D5DB',    // Darker borders
-        'muted': '#6B7280',          // Muted text
-        'success': '#22C55E',        // Green for gains
-        'error': '#EF4444',          // Red for losses
-        'warning': '#F59E0B',        // Amber warnings
-        'yes': '#FF4D8D',            // Pink for YES outcomes
-        'no': '#8B5CF6',             // Purple for NO outcomes
-        'crypto': '#F7931A',         // Bitcoin orange
-        'sports': '#22C55E',         // Green for sports
+        // Theme-adaptive colors (driven by CSS variables in index.css)
+        'surface':        'rgb(var(--c-surface) / <alpha-value>)',
+        'surface-alt':    'rgb(var(--c-surface-alt) / <alpha-value>)',
+        'surface-raised': 'rgb(var(--c-surface-raised) / <alpha-value>)',
+        'secondary':      'rgb(var(--c-text-primary) / <alpha-value>)',
+        'muted':          'rgb(var(--c-text-muted) / <alpha-value>)',
+        'text-primary':   'rgb(var(--c-text-primary) / <alpha-value>)',
+        'text-secondary': 'rgb(var(--c-text-muted) / <alpha-value>)',
+        'border-subtle':  'var(--border-subtle)',
+        'border-medium':  'var(--border-medium)',
+        'glass-bg':       'var(--glass-bg)',
+        'glass-border':   'var(--glass-border)',
+        // Static accent colors
+        'primary':       '#FF2E93',
+        'primary-dark':  '#D81B73',
+        'purple':        '#7C3AED',
+        'purple-dark':   '#5B21B6',
+        'border':        'rgba(255, 255, 255, 0.08)',
+        'border-dark':   'rgba(255, 255, 255, 0.16)',
+        'success':       '#10B981',
+        'error':         '#EF4444',
+        'warning':       '#F59E0B',
+        'yes':           '#FF2E93',
+        'no':            '#06B6D4',
+        'crypto':        '#F7931A',
+        'sports':        '#10B981',
+        // Aurora gradient stops
+        'aurora-pink':   '#FF2E93',
+        'aurora-purple': '#7C3AED',
+        'aurora-cyan':   '#06B6D4',
+        'aurora-gold':   '#F59E0B',
       },
       fontFamily: {
-        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'DM Sans', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans:    ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        display: ['Space Grotesk', 'sans-serif'],
+        mono:    ['Space Mono', 'monospace'],
       },
       fontSize: {
         'display-xl': ['4.5rem', { lineHeight: '1', letterSpacing: '-0.02em' }],
         'display-lg': ['3.5rem', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
-        'display': ['2.5rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+        'display':    ['2.5rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
       },
       boxShadow: {
-        'soft': '0 2px 8px rgba(0, 0, 0, 0.04)',
-        'card': '0 4px 16px rgba(0, 0, 0, 0.06)',
-        'elevated': '0 8px 32px rgba(0, 0, 0, 0.08)',
-        'glow': '0 0 40px rgba(255, 77, 141, 0.15)',
-        'glow-lg': '0 0 60px rgba(255, 77, 141, 0.25)',
+        'soft':           '0 4px 20px rgba(0, 0, 0, 0.3)',
+        'card':           '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+        'elevated':       '0 16px 48px 0 rgba(0, 0, 0, 0.5)',
+        'glow':           '0 0 30px rgba(255, 46, 147, 0.3)',
+        'glow-lg':        '0 0 60px rgba(255, 46, 147, 0.5)',
+        'glow-purple':    '0 0 30px rgba(124, 58, 237, 0.3)',
+        'glow-purple-lg': '0 0 60px rgba(124, 58, 237, 0.5)',
+        'glow-cyan':      '0 0 30px rgba(6, 182, 212, 0.3)',
+        'glow-cyan-lg':   '0 0 60px rgba(6, 182, 212, 0.5)',
+        'card-hover':     '0 20px 60px rgba(124, 58, 237, 0.2), 0 0 40px rgba(255, 46, 147, 0.12)',
       },
       borderRadius: {
         '2xl': '1rem',
         '3xl': '1.5rem',
         '4xl': '2rem',
+        '5xl': '2.5rem',
       },
       animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'float-slow': 'float 8s ease-in-out infinite',
-        'float-fast': 'float 4s ease-in-out infinite',
-        'spin-slow': 'spin 20s linear infinite',
-        'pulse-soft': 'pulse-soft 3s ease-in-out infinite',
-        'slide-up': 'slide-up 0.5s ease-out',
-        'fade-in': 'fade-in 0.3s ease-out',
-        'bounce-soft': 'bounce-soft 2s ease-in-out infinite',
+        'scroll-up':      'scrollUp 18s linear infinite',
+        'ticker-scroll':  'tickerScroll 30s linear infinite',
+        'float':          'float 6s ease-in-out infinite',
+        'float-slow':     'float 8s ease-in-out infinite',
+        'float-fast':     'float 4s ease-in-out infinite',
+        'spin-slow':      'spin 20s linear infinite',
+        'pulse-soft':     'pulse-soft 3s ease-in-out infinite',
+        'slide-up':       'slide-up 0.5s ease-out',
+        'fade-in':        'fade-in 0.3s ease-out',
+        'bounce-soft':    'bounce-soft 2s ease-in-out infinite',
+        'aurora-drift-1': 'auroraDrift1 30s ease-in-out infinite',
+        'aurora-drift-2': 'auroraDrift2 40s ease-in-out infinite',
+        'aurora-drift-3': 'auroraDrift3 25s ease-in-out infinite',
+        'aurora-pulse':   'auroraPulse 8s ease-in-out infinite',
       },
       keyframes: {
+        scrollUp: {
+          '0%': { transform: 'translateY(0)' },
+          '100%': { transform: 'translateY(-50%)' },
+        },
+        tickerScroll: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-33.333%)' },
+        },
         float: {
           '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
           '50%': { transform: 'translateY(-20px) rotate(3deg)' },
@@ -78,11 +113,34 @@ export default {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
         },
+        auroraDrift1: {
+          '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+          '25%':      { transform: 'translate(80px, -60px) scale(1.1)' },
+          '50%':      { transform: 'translate(-40px, 80px) scale(0.95)' },
+          '75%':      { transform: 'translate(60px, 40px) scale(1.05)' },
+        },
+        auroraDrift2: {
+          '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+          '33%':      { transform: 'translate(-100px, 60px) scale(1.15)' },
+          '66%':      { transform: 'translate(50px, -80px) scale(0.9)' },
+        },
+        auroraDrift3: {
+          '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+          '40%':      { transform: 'translate(70px, -40px) scale(1.1)' },
+          '80%':      { transform: 'translate(-60px, 60px) scale(0.95)' },
+        },
+        auroraPulse: {
+          '0%, 100%': { opacity: '0.2' },
+          '50%':      { opacity: '0.35' },
+        },
       },
       backgroundImage: {
-        'grid-pattern': `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E5E7EB' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-mesh': 'linear-gradient(135deg, rgba(255,77,141,0.05) 0%, transparent 50%, rgba(139,92,246,0.05) 100%)',
+        'gradient-radial':  'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-mesh':    'linear-gradient(135deg, rgba(124,58,237,0.08) 0%, transparent 50%, rgba(255,46,147,0.08) 100%)',
+        'aurora-primary':   'linear-gradient(135deg, #7C3AED 0%, #FF2E93 100%)',
+        'aurora-secondary': 'linear-gradient(135deg, #06B6D4 0%, #7C3AED 100%)',
+        'aurora-warm':      'linear-gradient(135deg, #FF2E93 0%, #F59E0B 100%)',
+        'aurora-border':    'linear-gradient(135deg, rgba(124,58,237,0.5) 0%, rgba(255,46,147,0.5) 100%)',
       },
     },
   },

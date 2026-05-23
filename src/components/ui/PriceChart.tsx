@@ -97,38 +97,40 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-border p-4">
+    <div className="glass rounded-3xl p-5 shadow-elevated relative z-10 border border-white/[0.06]">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         {/* Outcome Legend */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 flex-wrap">
           {outcomes.map((outcome) => (
-            <div key={outcome.name} className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: outcome.color }}
-                />
-                <span className="text-sm font-medium text-secondary">{outcome.name}</span>
-              </div>
-              <span className="text-sm font-bold" style={{ color: outcome.color }}>
+            <div key={outcome.name} className="flex items-center gap-2 bg-white/[0.05] border border-white/[0.06] px-3 py-1.5 rounded-full">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{
+                  backgroundColor: outcome.color,
+                  boxShadow: `0 0 8px ${outcome.color}`,
+                }}
+              />
+              <span className="text-sm font-semibold text-secondary">{outcome.name}</span>
+              <span className="text-sm font-bold font-mono" style={{ color: outcome.color }}>
                 {Math.round(outcome.price * 100)}%
               </span>
             </div>
           ))}
         </div>
 
-        {/* Time Range Selector */}
-        <div className="flex items-center gap-1 bg-surface-alt rounded-lg p-1">
+        {/* Time Range Selector — pill tabs */}
+        <div className="flex items-center gap-1 p-1 rounded-full self-start sm:self-auto" style={{ background: 'rgba(8,0,18,0.5)', border: '1px solid rgba(255,255,255,0.06)' }}>
           {timeRanges.map((range) => (
             <button
               key={range}
               onClick={() => handleTimeRangeClick(range)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+              className={`px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300 ${
                 activeRange === range
-                  ? 'bg-white text-secondary shadow-soft'
-                  : 'text-muted hover:text-secondary'
+                  ? 'text-white'
+                  : 'text-muted hover:text-secondary hover:bg-white/[0.04]'
               }`}
+              style={activeRange === range ? { background: 'linear-gradient(135deg, #7C3AED, #FF2E93)' } : {}}
             >
               {range}
             </button>
@@ -157,13 +159,13 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
                     y1={y}
                     x2={width - padding.right}
                     y2={y}
-                    stroke="#E5E7EB"
+                    stroke="rgba(255, 255, 255, 0.05)"
                     strokeDasharray="4 4"
                   />
                   <text
-                    x={width - padding.right + 8}
+                    x={width - padding.right + 12}
                     y={y + 4}
-                    className="text-xs fill-muted"
+                    className="text-[10px] font-medium fill-muted"
                   >
                     {value}%
                   </text>
@@ -179,7 +181,7 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
               key={`area-${outcome.name}`}
               d={generateAreaPath(outcome.name)}
               fill={outcome.color}
-              fillOpacity={0.1}
+              fillOpacity={0.06}
             />
           ))}
 
@@ -217,8 +219,8 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
                 y1={padding.top}
                 x2={xScale(hoveredPoint)}
                 y2={height - padding.bottom}
-                stroke="#9CA3AF"
-                strokeWidth={1}
+                stroke="rgba(255, 255, 255, 0.2)"
+                strokeWidth={1.5}
                 strokeDasharray="4 4"
               />
               {outcomes.map((outcome) => {
@@ -230,7 +232,7 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
                     cy={y}
                     r={6}
                     fill={outcome.color}
-                    stroke="white"
+                    stroke="#030712"
                     strokeWidth={2}
                   />
                 );
@@ -257,36 +259,40 @@ const PriceChart = ({ outcomes, data, timeRange = '24H', onTimeRangeChange }: Pr
         {/* Hover Tooltip */}
         {hoveredPoint !== null && (
           <div
-            className="absolute bg-white rounded-lg shadow-elevated border border-border p-2 pointer-events-none z-10"
+            className="absolute glass-dark rounded-2xl shadow-elevated border border-white/10 p-3 pointer-events-none z-20 min-w-[160px] backdrop-blur-xl"
             style={{
               left: `${(xScale(hoveredPoint) / width) * 100}%`,
-              top: 0,
+              top: -10,
               transform: 'translateX(-50%)',
             }}
           >
-            <div className="text-xs text-muted mb-1">
-              {new Date(chartData[hoveredPoint].time).toLocaleString()}
+            <div className="text-[10px] font-semibold text-muted mb-1.5 pb-1.5 border-b border-white/5">
+              {new Date(chartData[hoveredPoint].time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
-            {outcomes.map((outcome) => (
-              <div key={outcome.name} className="flex items-center gap-2 text-xs">
-                <div
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: outcome.color }}
-                />
-                <span className="text-muted">{outcome.name}:</span>
-                <span className="font-medium" style={{ color: outcome.color }}>
-                  {Math.round(chartData[hoveredPoint].values[outcome.name] || 0)}%
-                </span>
-              </div>
-            ))}
+            <div className="space-y-1.5">
+              {outcomes.map((outcome) => (
+                <div key={outcome.name} className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: outcome.color }}
+                    />
+                    <span className="text-muted font-medium">{outcome.name}</span>
+                  </div>
+                  <span className="font-bold" style={{ color: outcome.color }}>
+                    {Math.round(chartData[hoveredPoint].values[outcome.name] || 0)}%
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
 
       {/* Time Labels */}
-      <div className="flex justify-between mt-2 px-2 text-xs text-muted">
-        <span>{new Date(chartData[0]?.time).toLocaleDateString()}</span>
-        <span>{new Date(chartData[chartData.length - 1]?.time).toLocaleDateString()}</span>
+      <div className="flex justify-between mt-2.5 px-2 text-xs font-semibold text-muted">
+        <span>{new Date(chartData[0]?.time).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+        <span>{new Date(chartData[chartData.length - 1]?.time).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
       </div>
     </div>
   );
