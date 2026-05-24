@@ -1,255 +1,285 @@
-import { useState } from 'react';
-import { MarketCard, CategoryFilter, ActivityFeed, type Market } from '../components/ui';
+import { useState, useMemo } from 'react';
+import { formatEther } from 'ethers';
+import { useMarkets } from '../evm';
+import MarketCard, { type Market } from '../components/ui/MarketCard';
 
-const categories = [
-  { id: 'trending', name: 'Trending' },
-  { id: 'new', name: 'New' },
-  { id: 'closing', name: 'Closing Soon' },
-  { id: 'crypto', name: 'Crypto' },
-  { id: 'sports', name: 'Sports' },
-  { id: 'culture', name: 'Culture' },
-  { id: 'social', name: 'Social' },
-  { id: 'web3', name: 'Web3' },
-  { id: 'finance', name: 'Finance' },
-  { id: 'tech', name: 'Tech' },
+const CATEGORIES = [
+  { id: 'all', name: 'All Narratives', count: 148, icon: '🌐' },
+  { id: 'politics', name: 'Politics', count: 24, icon: '⚖️' },
+  { id: 'crypto', name: 'Crypto', count: 38, icon: '🪙' },
+  { id: 'ai', name: 'AI & Future', count: 21, icon: '🤖' },
+  { id: 'sports', name: 'Sports', count: 18, icon: '🏆' },
+  { id: 'culture', name: 'Culture', count: 12, icon: '🔥' },
+  { id: 'tech', name: 'Technology', count: 15, icon: '💻' },
+  { id: 'science', name: 'Science', count: 9, icon: '🧬' },
+  { id: 'economy', name: 'Macro Economy', count: 11, icon: '📈' },
 ];
 
-// Mock data for markets
-const allMarkets: Market[] = [
+const PRESET_MARKETS: Market[] = [
   {
     id: '1',
-    title: 'Who will be on top of La Liga at the end of Matchday 23 of 38?',
-    description: 'This market predicts which team will be in 1st place in the La Liga table after all matches of Round 23 have been completed in the 2025/2026 season.',
-    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600',
-    volume: '$4.0M',
-    timeLeft: '20 days left',
-    conviction: 11,
-    outcome: 'Real Madrid',
-    categories: ['Sports'],
-    creator: { name: 'xodommarket' },
+    title: 'WILL OPENAI RELEASE AGI NATIVELY BEFORE 2028?',
+    description: 'Resolves to YES if OpenAI officially declares the release of an Artificial General Intelligence system that achieves human parity across broad cognitive tasks before January 1, 2028.',
+    volume: '24.2M USDC',
+    timeLeft: 'Ends Dec 31, 2027',
+    conviction: 74,
+    categories: ['AI', 'Tech'],
   },
   {
     id: '2',
-    title: 'India vs New Zealand, 3rd ODI at Indore, Jan 18 2026',
-    description: 'The series is deadlocked, and the teams step onto the high-scoring turf of Indore with everything on the line.',
-    image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=600',
-    volume: '$119.5k',
-    timeLeft: '6 hours left',
-    conviction: 73,
-    outcome: 'INDIA',
-    categories: ['Sports'],
-    creator: { name: '0x_Himeno' },
-    isFree: true,
+    title: 'WILL BITCOIN HIT $500K USD BEFORE 2030?',
+    description: 'Resolves to YES if BTC/USD spot price reaches or exceeds $500,000.00 on any major centralized index (Coinbase/Binance) before December 31, 2029.',
+    volume: '18.1M USDC',
+    timeLeft: 'Ends Dec 31, 2029',
+    conviction: 62,
+    categories: ['Crypto', 'Finance'],
   },
   {
     id: '3',
-    title: 'Dogecoin to reach $0.16 at?',
-    description: 'Will Dogecoin reach $0.16 before the specified date?',
-    image: 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=600',
-    volume: '$67.1k',
-    timeLeft: '2 days left',
-    conviction: 45,
-    outcome: 'YES',
-    categories: ['Crypto'],
-    creator: { name: 'cryptotrader' },
+    title: 'WILL A MAJOR TOP-5 VALUED AI COMPANY COLLAPSE THIS YEAR?',
+    description: 'Resolves to YES if any of the top 5 AI foundation model companies by valuation (OpenAI, Anthropic, xAI, Cohere, Mistral) files for bankruptcy, dissolves, or undergoes distressed acquisition.',
+    volume: '11.8M USDC',
+    timeLeft: 'Ends Dec 31, 2026',
+    conviction: 38,
+    categories: ['AI', 'Tech'],
   },
   {
     id: '4',
-    title: 'Will Kaito survive?',
-    description: 'Prediction on the future of Kaito platform.',
-    image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600',
-    volume: '$1.6M',
-    timeLeft: '5 days',
-    conviction: 78,
-    outcome: 'SURVIVE',
-    categories: ['Crypto', 'Tech'],
-    creator: { name: 'bloom24850' },
+    title: 'WILL US DEPLOY DIRECT MILITARY DEFENSE FORCES BY Q4?',
+    description: 'Resolves to YES if the United States officially deploys active-duty combat troops or launches kinetic strikes in defense of sovereign borders under active conflict.',
+    volume: '9.4M USDC',
+    timeLeft: 'Ends Dec 31, 2026',
+    conviction: 12,
+    categories: ['Politics', 'Tech'],
   },
   {
     id: '5',
-    title: 'MegaETH FDV to Exceed $10B?',
-    description: 'Will MegaETH Fully Diluted Valuation exceed 10 billion dollars?',
-    image: 'https://images.unsplash.com/photo-1622630998477-20aa696ecb05?w=600',
-    volume: '$3.0M',
-    timeLeft: 'a month',
-    conviction: 65,
-    outcome: 'YES',
-    categories: ['Crypto'],
-    creator: { name: 'muser24729' },
+    title: 'WILL SOLANA FLIP ETHEREUM IN TOTAL MARKET CAP BY 2026?',
+    description: 'Resolves to YES if Solana market capitalization exceeds Ethereum market capitalization at daily close on CoinGecko at any point before January 1, 2026.',
+    volume: '14.5M USDC',
+    timeLeft: 'Ends Dec 31, 2025',
+    conviction: 19,
+    categories: ['Crypto', 'Finance'],
   },
   {
     id: '6',
-    title: 'Will the Bank of Japan change interest rates?',
-    description: 'Prediction on Bank of Japan monetary policy decision.',
-    image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600',
-    volume: '$396.7k',
-    timeLeft: '5 days',
-    conviction: 33,
-    outcome: 'NO',
-    categories: ['Finance'],
-    creator: { name: 'anon26729' },
-  },
-  {
-    id: '7',
-    title: 'PARIVISION to defeat Astralis in CS2 BLAST Bounty S1 Round or 16',
-    description: 'PARIVISION officially defeats Astralis in a BO3 match at BLAST Bounty S1 Round of 16.',
-    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600',
-    volume: '$52.1k',
-    timeLeft: '5 hours left',
-    conviction: 57,
-    outcome: 'PARIVISION Wins',
-    categories: ['Sports'],
-    creator: { name: 'ollexuss' },
-  },
-  {
-    id: '8',
-    title: 'Will ETH surpass $5000 by Q2 2026?',
-    description: 'Ethereum price prediction for the second quarter of 2026.',
-    image: 'https://images.unsplash.com/photo-1621416894569-0f39ed31d247?w=600',
-    volume: '$2.1M',
-    timeLeft: '4 months',
-    conviction: 42,
-    outcome: 'YES',
-    categories: ['Crypto'],
-    creator: { name: 'ethmaxi' },
+    title: 'WILL A DECENTRALIZED AUTONOMOUS PROTOCOL PURCHASE A NATION STATE?',
+    description: 'Resolves to YES if a DAO, smart contract, or protocol treasury officially acquires legal ownership, sovereign lease, or charter rights of any internationally recognized land mass.',
+    volume: '4.2M USDC',
+    timeLeft: 'Ends Dec 31, 2028',
+    conviction: 8,
+    categories: ['Politics', 'Crypto'],
   },
 ];
 
-// Featured market for hero
-const featuredMarket: Market = {
-  id: '2',
-  title: 'India vs New Zealand, 3rd ODI at Indore, Jan 18 2026',
-  description: 'The series is deadlocked, and the teams step onto the high-scoring turf of Indore with everything on the line. In the brutal decider of this ODI trilogy, a resurgent New Zealand faces...',
-  image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1200',
-  volume: '$119.5k',
-  timeLeft: '6 hours left',
-  conviction: 73,
-  outcome: 'INDIA',
-  categories: ['Sports'],
-  creator: { name: '0x_Himeno' },
-  isFree: true,
-};
-
 const MarketsPage = () => {
-  const [activeCategory, setActiveCategory] = useState('trending');
+  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<'volume' | 'conviction'>('volume');
 
-  // Filter markets based on category and search
-  const filteredMarkets = allMarkets.filter((market) => {
-    const matchesSearch = market.title.toLowerCase().includes(searchQuery.toLowerCase());
-    if (activeCategory === 'trending' || activeCategory === 'new' || activeCategory === 'closing') {
-      return matchesSearch;
+  // Hook up base chain markets from EVM provider
+  const { markets: evmMarkets, loading, error } = useMarkets(20n);
+
+  // Merge Base on-chain markets if present
+  const allMarkets = useMemo(() => {
+    if (!evmMarkets || evmMarkets.length === 0) {
+      return PRESET_MARKETS;
     }
-    return matchesSearch && market.categories.some(
-      (cat) => cat.toLowerCase() === activeCategory.toLowerCase()
-    );
-  });
+
+    const normalizedEvm: Market[] = evmMarkets.map((m: any) => ({
+      id: m.id.toString(),
+      title: m.description.toUpperCase(),
+      description: m.description,
+      volume: `${parseFloat(formatEther(m.pot)).toFixed(2)} USDC`,
+      conviction: m.yesProbability,
+      categories: ['Crypto'],
+      timeLeft: m.resolved ? 'RESOLVED' : 'ACTIVE',
+    }));
+
+    // Dedup and merge with presets
+    const evmIds = new Set(normalizedEvm.map((m: Market) => m.title));
+    const uniquePresets = PRESET_MARKETS.filter((m: Market) => !evmIds.has(m.title));
+    return [...normalizedEvm, ...uniquePresets];
+  }, [evmMarkets]);
+
+  // Apply search query and category filtering
+  const filteredMarkets = useMemo(() => {
+    const filtered = allMarkets.filter((m: Market) => {
+      const matchesSearch = m.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        (m.description && m.description.toLowerCase().includes(searchQuery.toLowerCase()));
+      
+      if (activeCategory === 'all') {
+        return matchesSearch;
+      }
+      
+      const categoryMap: Record<string, string[]> = {
+        politics: ['politics'],
+        crypto: ['crypto', 'finance'],
+        ai: ['ai', 'tech'],
+        sports: ['sports'],
+        culture: ['culture'],
+        tech: ['tech', 'ai'],
+        science: ['science', 'bio'],
+        economy: ['economy', 'finance'],
+      };
+
+      const targets = categoryMap[activeCategory] || [activeCategory];
+      const matchesCategory = m.categories.some((cat: string) =>
+        targets.some((target) => cat.toLowerCase().includes(target.toLowerCase()))
+      );
+      
+      return matchesSearch && matchesCategory;
+    });
+
+    // Apply sorting
+    return [...filtered].sort((a, b) => {
+      if (sortOption === 'volume') {
+        const valA = parseFloat(a.volume.replace(/[^\d.]/g, '')) || 0;
+        const valB = parseFloat(b.volume.replace(/[^\d.]/g, '')) || 0;
+        return valB - valA;
+      } else {
+        return b.conviction - a.conviction;
+      }
+    });
+  }, [allMarkets, activeCategory, searchQuery, sortOption]);
+
+  const featuredMarket = filteredMarkets[0];
 
   return (
-    <div className="min-h-screen bg-surface">
-      {/* Hero Section with Featured Market */}
-      <section className="bg-gradient-to-b from-surface-alt to-surface">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <MarketCard market={featuredMarket} variant="featured" />
+    <div className="min-h-screen text-secondary font-sans bg-[#0a0a0e] relative pb-20">
+      
+      {/* Background decoration */}
+      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 pt-12 space-y-12 relative z-10">
+        
+        {/* Header Block */}
+        <div className="space-y-4 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-purple-400">
+            Console Workspace
+          </div>
+          <h1 className="text-3xl md:text-4xl font-display font-black text-white uppercase tracking-tight">
+            ACTIVE PREDICTION FEEDS
+          </h1>
+          <p className="text-sm md:text-base text-muted font-normal leading-relaxed">
+            Audit high-conviction narrative streams, view crowdsourced consensus probabilities, and execute peer-to-peer prediction contracts.
+          </p>
         </div>
-      </section>
 
-      {/* Main Content */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex gap-8">
-          {/* Left Column - Markets */}
-          <div className="flex-1 min-w-0">
-            {/* Category Filters */}
-            <div className="flex items-center justify-between gap-4 mb-6">
-              <CategoryFilter
-                categories={categories}
-                activeCategory={activeCategory}
-                onCategoryChange={setActiveCategory}
-              />
+        {/* ─── Category Pills Navigation (Horizontal & Scrollable) ─── */}
+        <div className="flex gap-2.5 overflow-x-auto pb-3 scrollbar-hide border-b border-white/[0.06] -mx-6 px-6 sm:mx-0 sm:px-0">
+          {CATEGORIES.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all whitespace-nowrap shrink-0 border ${
+                  isActive
+                    ? 'text-white bg-white/[0.08] border-white/[0.12] shadow-md'
+                    : 'text-muted hover:text-white bg-white/[0.02] border-transparent hover:bg-white/[0.04]'
+                }`}
+              >
+                <span>{cat.icon}</span>
+                <span>{cat.name}</span>
+                <span className="text-[10px] opacity-40 font-mono bg-white/[0.04] px-1.5 py-0.5 rounded">
+                  {cat.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-              {/* Sort and Search */}
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button className="btn btn-ghost px-3">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-                  </svg>
-                  <span className="hidden sm:inline">Sort</span>
-                </button>
-                <button className="btn btn-ghost px-3">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                  </svg>
-                  <span className="hidden sm:inline">Filters</span>
-                </button>
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="input pl-10 py-2 w-40 focus:w-60 transition-all"
-                  />
-                  <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
+        {/* ─── Workspace Controls ─── */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 rounded-2xl border border-white/[0.06] bg-[#101016]">
+          <div className="relative w-full md:max-w-md">
+            <input
+              type="text"
+              placeholder="Search markets by title, keywords or details..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-[#060608] text-white placeholder:text-muted/40 text-xs px-5 py-3 rounded-xl border border-white/[0.08] focus:outline-none focus:border-purple-500/40 transition-colors font-mono"
+            />
+          </div>
+          
+          <div className="flex items-center gap-3 shrink-0 self-end md:self-auto font-mono text-xs">
+            <span className="text-muted text-[10px] tracking-wider uppercase">SORT FEED BY:</span>
+            <button 
+              onClick={() => setSortOption('volume')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                sortOption === 'volume'
+                  ? 'bg-white text-black border-transparent'
+                  : 'bg-white/[0.02] border-white/[0.08] text-muted hover:text-white'
+              }`}
+            >
+              VOLUME
+            </button>
+            <button 
+              onClick={() => setSortOption('conviction')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                sortOption === 'conviction'
+                  ? 'bg-white text-black border-transparent'
+                  : 'bg-white/[0.02] border-white/[0.08] text-muted hover:text-white'
+              }`}
+            >
+              ODDS
+            </button>
+          </div>
+        </div>
+
+        {/* Loading Overlay */}
+        {loading && allMarkets.length === 0 && (
+          <div className="p-24 text-center rounded-2xl border border-white/[0.06] bg-[#101016]">
+            <span className="inline-block animate-spin w-8 h-8 border-2 rounded-full border-t-purple-500 border-white/10 mb-4" />
+            <p className="text-xs text-muted font-mono">LOADING ON-CHAIN DATA...</p>
+          </div>
+        )}
+
+        {/* EVM Error notification */}
+        {error && (
+          <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5 text-xs text-red-400 font-mono font-bold">
+            ⚠️ NETWORK WARNING: EVM fetch error ({error}). Displaying local simulation.
+          </div>
+        )}
+
+        {(!loading || allMarkets.length > 0) && (
+          <div className="space-y-12">
+            
+            {/* Featured Showcase Market */}
+            {featuredMarket && searchQuery === '' && activeCategory === 'all' && (
+              <div className="space-y-4">
+                <div className="font-mono text-xs text-muted tracking-wider uppercase">FEATURED MARKET CONTEXT</div>
+                <MarketCard market={featuredMarket} variant="featured" />
               </div>
-            </div>
+            )}
 
-            {/* Trending Markets Section */}
-            <div className="mb-8">
-              <h2 className="text-lg font-display font-semibold text-secondary mb-4 flex items-center gap-2">
-                <span className="text-primary">+</span>
-                Trending Markets
-              </h2>
-
-              {/* Horizontal Scroll Cards */}
-              <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4 -mx-4 px-4">
-                {allMarkets.slice(0, 4).map((market) => (
-                  <div key={market.id} className="flex-shrink-0 w-72">
-                    <MarketCard market={market} variant="compact" />
-                  </div>
-                ))}
+            {/* Remaining Grid Markets */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted">
+                  Consensus Markets ({filteredMarkets.length})
+                </h2>
+                <span className="text-[10px] text-muted font-mono">STATUS: SYNCED</span>
               </div>
-            </div>
-
-            {/* All Markets Grid */}
-            <div>
-              <h2 className="text-lg font-display font-semibold text-secondary mb-4">
-                All Markets
-              </h2>
 
               {filteredMarkets.length > 0 ? (
-                <div className="grid md:grid-cols-2 gap-4">
-                  {filteredMarkets.map((market) => (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {/* If we showed featured market above, skip the first one to avoid duplicate */}
+                  {filteredMarkets.slice(searchQuery === '' && activeCategory === 'all' ? 1 : 0).map((market: Market) => (
                     <MarketCard key={market.id} market={market} />
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12">
-                  <p className="text-muted">No markets found matching your criteria.</p>
-                </div>
-              )}
-
-              {/* Load More */}
-              {filteredMarkets.length > 0 && (
-                <div className="text-center mt-8">
-                  <button className="btn btn-outline">
-                    Load More Markets
-                  </button>
+                <div className="p-16 text-center rounded-2xl border border-white/[0.06] bg-[#101016]">
+                  <p className="text-xs text-muted font-mono">No active prediction feeds match your filter parameters.</p>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Right Column - Activity Feed */}
-          <div className="hidden lg:block w-80 flex-shrink-0">
-            <div className="sticky top-24">
-              <ActivityFeed />
-            </div>
           </div>
-        </div>
-      </section>
+        )}
+
+      </div>
     </div>
   );
 };

@@ -41,8 +41,9 @@ const toMarketId = (value?: string): bigint | undefined => {
 
 const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
   const [activeTab, setActiveTab] = useState<'buy' | 'sell'>('buy');
-  const [selectedOutcome, setSelectedOutcome] = useState<string>(outcomes[0]?.name || '');
+  const [selectedOutcome, setSelectedOutcome] = useState<string>(outcomes[0]?.name || 'YES');
   const [amount, setAmount] = useState<string>('');
+  
   const [account, setAccount] = useState<string>('');
   const [market, setMarket] = useState<EvmMarket | null>(null);
   const [position, setPosition] = useState<UserMarketPosition | null>(null);
@@ -63,18 +64,32 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
     const noPrice = Math.max(0, 1 - yesPrice);
 
     return [
-      { name: yesLabel, price: yesPrice, color: outcomes[0]?.color ?? '#FF4D8D' },
-      { name: noLabel, price: noPrice, color: outcomes[1]?.color ?? '#8B5CF6' },
+      { name: yesLabel, price: yesPrice, color: outcomes[0]?.color ?? '#10B981' },
+      { name: noLabel, price: noPrice, color: outcomes[1]?.color ?? '#EF4444' },
     ];
   }, [market, outcomes]);
 
   const selectedOutcomeData = displayOutcomes.find((o) => o.name === selectedOutcome);
   const selectedSide: TradeSide = displayOutcomes.findIndex((o) => o.name === selectedOutcome) === 1 ? 'no' : 'yes';
-  const estimatedShares = amount && selectedOutcomeData
-    ? (parseFloat(amount) / selectedOutcomeData.price).toFixed(2)
-    : '0';
+
+  // Simple clean payout estimation
+  const { estimatedShares, maxPayout } = useMemo(() => {
+    if (!amount || isNaN(parseFloat(amount)) || !selectedOutcomeData) {
+      return { estimatedShares: '0.00', maxPayout: '0.00' };
+    }
+    const valAmt = parseFloat(amount);
+    const odds = selectedOutcomeData.price;
+    if (odds <= 0 || odds >= 1) return { estimatedShares: '0.00', maxPayout: '0.00' };
+
+    const shares = valAmt / odds;
+    return {
+      estimatedShares: shares.toFixed(2),
+      maxPayout: shares.toFixed(2), // Each share settles at exactly 1.00 USDC
+    };
+  }, [amount, selectedOutcomeData]);
+
   const explorerTxUrl = txHash ? getExplorerTxUrl(txHash) : '';
-  const isTradingOpen = market ? !market.resolved : false;
+  const isTradingOpen = market ? !market.resolved : true;
   const hasClaim = position ? position.claimable > 0n : false;
   const canSubmit = Boolean(account && market && amount && !pending && isTradingOpen);
 
@@ -118,7 +133,7 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
 
   useEffect(() => {
     if (displayOutcomes.length > 0 && !displayOutcomes.some((outcome) => outcome.name === selectedOutcome)) {
-      setSelectedOutcome(displayOutcomes[0]?.name ?? '');
+      setSelectedOutcome(displayOutcomes[0]?.name ?? 'YES');
     }
   }, [displayOutcomes, selectedOutcome]);
 
@@ -153,6 +168,7 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
       const wallet = await connectInjectedWallet();
       const signer = await wallet.provider.getSigner();
       const adapter = createBasePmAdapter(createBasePmContract(signer));
+      
       const result = activeTab === 'buy'
         ? await adapter.buy(selectedSide, market.id, parseEthAmount(amount), wallet.account)
         : await adapter.sell(selectedSide, market.id, parseShareAmount(amount), wallet.account);
@@ -195,72 +211,83 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-border overflow-hidden">
-      {/* Header Info */}
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center justify-between text-sm text-muted mb-2">
-            <span>{market ? `Market #${market.id.toString()}` : 'Base market'}</span>
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1">
-              <span className={`w-2 h-2 rounded-full ${isTradingOpen ? 'bg-success animate-pulse' : 'bg-muted'}`}></span>
-              {isTradingOpen ? 'Active' : 'Closed'}
-            </span>
-            {account && <span className="badge badge-muted">{shortAddress(account)}</span>}
-          </div>
+    <div className="rounded-2xl border border-white/[0.08] overflow-hidden bg-[#101016] shadow-xl relative z-10 font-mono text-secondary">
+      {/* Visual top indicator */}
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-500 to-red-500" />
+
+      {/* Title Header */}
+      <div className="p-5 border-b border-white/[0.05] bg-black/25 flex justify-between items-center text-xs">
+        <div className="space-y-0.5">
+          <span className="font-bold tracking-wider text-[10px] uppercase text-white">Execution Ticket</span>
+          {endDate && <div className="text-[9px] text-muted">{endDate}</div>}
         </div>
-        {endDate && (
-          <p className="text-xs text-muted">
-            {endDate}
-          </p>
+        {account ? (
+          <span className="text-[10px] font-bold text-white bg-white/[0.05] border border-white/[0.08] px-2.5 py-0.5 rounded-lg">
+            {shortAddress(account)}
+          </span>
+        ) : (
+          <span className="text-[9px] text-purple-400 font-bold uppercase tracking-wider">Disconnected</span>
         )}
       </div>
 
-      {/* Buy/Sell Tabs */}
-      <div className="tabs m-4">
+      {/* Buy/Sell tab selections */}
+      <div className="grid grid-cols-2 gap-1 bg-[#0a0a0e]/80 p-1 mx-5 mt-5 rounded-xl border border-white/[0.04]">
         <button
           onClick={() => setActiveTab('buy')}
-          className={`tab ${activeTab === 'buy' ? 'tab-active' : ''}`}
+          className={`py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-wider ${
+            activeTab === 'buy' 
+              ? 'bg-white text-black font-extrabold shadow-sm' 
+              : 'text-muted hover:text-white'
+          }`}
         >
-          Buy
+          Buy Position
         </button>
         <button
           onClick={() => setActiveTab('sell')}
-          className={`tab ${activeTab === 'sell' ? 'tab-active' : ''}`}
+          className={`py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-wider ${
+            activeTab === 'sell' 
+              ? 'bg-white text-black font-extrabold shadow-sm' 
+              : 'text-muted hover:text-white'
+          }`}
         >
-          Sell
+          Sell Position
         </button>
       </div>
 
-      {/* Outcome Selection */}
-      <div className="px-4 pb-4 space-y-4">
-        {/* Outcomes List */}
-        <div className="space-y-2">
-          {displayOutcomes.map((outcome) => (
-            <button
-              key={outcome.name}
-              onClick={() => setSelectedOutcome(outcome.name)}
-              className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
-                selectedOutcome === outcome.name
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border hover:border-border-dark'
-              }`}
-            >
-              <span className="font-medium text-secondary">{outcome.name}</span>
-              <span
-                className="font-bold"
-                style={{ color: outcome.color }}
-              >
-                {Math.round(outcome.price * 100)}%
-              </span>
-            </button>
-          ))}
+      {/* Outcome Selectors */}
+      <div className="p-5 space-y-5">
+        <div className="grid grid-cols-2 gap-4">
+          <button
+            onClick={() => setSelectedOutcome(displayOutcomes[0]?.name || 'YES')}
+            className={`py-3.5 rounded-xl border text-center transition-all ${
+              selectedOutcome === (displayOutcomes[0]?.name || 'YES')
+                ? 'bg-emerald-500/10 border-emerald-500 text-white font-extrabold'
+                : 'border-white/[0.06] hover:border-white/[0.1] text-muted bg-[#060608]/40'
+            }`}
+          >
+            <span className="block text-[9px] uppercase tracking-wider text-muted mb-1">YES Contract</span>
+            <span className="text-base font-mono text-emerald-400 font-black">{Math.round((displayOutcomes[0]?.price || 0.5) * 100)}¢</span>
+          </button>
+
+          <button
+            onClick={() => setSelectedOutcome(displayOutcomes[1]?.name || 'NO')}
+            className={`py-3.5 rounded-xl border text-center transition-all ${
+              selectedOutcome === (displayOutcomes[1]?.name || 'NO')
+                ? 'bg-red-500/10 border-red-500 text-white font-extrabold'
+                : 'border-white/[0.06] hover:border-white/[0.1] text-muted bg-[#060608]/40'
+            }`}
+          >
+            <span className="block text-[9px] uppercase tracking-wider text-muted mb-1">NO Contract</span>
+            <span className="text-base font-mono text-red-400 font-black">{Math.round((displayOutcomes[1]?.price || 0.5) * 100)}¢</span>
+          </button>
         </div>
 
         {/* Amount Input */}
-        <div>
-          <label className="block text-sm text-muted mb-2">
-            {activeTab === 'buy' ? 'Amount (ETH)' : 'Shares to sell'}
-          </label>
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-[10px] text-muted font-bold tracking-wider">
+            <span>TRANSACTION AMOUNT</span>
+            <span>BASE ORACLE</span>
+          </div>
           <div className="relative">
             <input
               type="number"
@@ -269,62 +296,45 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"
-              className="input pr-20"
+              className="w-full bg-[#060608] text-white border border-white/[0.06] focus:outline-none focus:border-purple-500/40 px-4 py-3.5 rounded-xl text-sm font-bold font-mono placeholder:text-muted/20"
             />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-              <button className="text-xs text-primary font-medium hover:underline">
-                MAX
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 text-xs font-bold font-mono">
+              <button 
+                onClick={() => setAmount('10.0')} 
+                className="text-purple-400 hover:text-white transition-colors"
+              >
+                10 USDC
               </button>
-              <span className="text-sm text-muted">{activeTab === 'buy' ? 'ETH' : 'bPM'}</span>
+              <span className="text-muted/40">|</span>
+              <span className="text-muted font-mono">{activeTab === 'buy' ? 'USDC' : 'SHARES'}</span>
             </div>
           </div>
         </div>
 
-        {/* Estimated Shares */}
-        <div className="bg-surface-alt rounded-xl p-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted">{activeTab === 'buy' ? 'Estimated shares' : 'Receives WSTETH'}</span>
-            <span className="font-medium text-secondary">
-              {activeTab === 'buy' ? `${estimatedShares} ${selectedOutcome}` : 'Estimated on-chain'}
-            </span>
+        {/* Estimates Panel */}
+        <div className="p-4 rounded-xl border border-white/[0.04] bg-[#060608]/60 space-y-2.5 text-xs font-mono">
+          <div className="flex justify-between">
+            <span className="text-muted">Est. share contracts:</span>
+            <strong className="text-white font-bold">{estimatedShares} {selectedOutcome}</strong>
           </div>
-          {selectedOutcomeData && (
-            <div className="flex items-center justify-between text-sm mt-2">
-              <span className="text-muted">Price per share</span>
-              <span className="font-medium text-secondary">
-                ${selectedOutcomeData.price.toFixed(2)}
-              </span>
-            </div>
-          )}
-          {market && (
-            <div className="flex items-center justify-between text-sm mt-2">
-              <span className="text-muted">Market pot</span>
-              <span className="font-medium text-secondary">{formatTokenAmount(market.pot)} WSTETH</span>
-            </div>
-          )}
-          {position && (
-            <div className="grid grid-cols-2 gap-2 text-sm mt-3">
-              <div className="rounded-lg bg-white p-2">
-                <span className="block text-muted">YES balance</span>
-                <span className="font-medium text-secondary">{formatTokenAmount(position.yesBalance)}</span>
-              </div>
-              <div className="rounded-lg bg-white p-2">
-                <span className="block text-muted">NO balance</span>
-                <span className="font-medium text-secondary">{formatTokenAmount(position.noBalance)}</span>
-              </div>
-            </div>
-          )}
+          <div className="flex justify-between border-t border-white/[0.04] pt-2">
+            <span className="text-muted">Maximum settlement payout:</span>
+            <strong className="text-emerald-400 font-bold">{maxPayout} USDC</strong>
+          </div>
         </div>
 
+        {/* Loading Specification Indicator */}
         {loadingMarket && (
-          <div className="bg-surface-alt rounded-xl p-3 text-sm text-muted">
-            Loading Base market data...
+          <div className="p-3 bg-white/[0.03] border border-white/[0.05] rounded-xl text-[10px] text-muted flex items-center gap-2">
+            <span className="w-3.5 h-3.5 border-2 rounded-full border-t-purple-500 border-white/10 animate-spin" />
+            Synchronizing chain state...
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-no/20 bg-no/5 p-3 text-sm text-no">
-            {error}
+          <div className="p-3.5 border border-red-500/20 bg-red-500/5 rounded-xl text-[10px] text-red-400 font-bold flex items-start gap-2">
+            <span className="shrink-0">⚠️</span>
+            <span>{error}</span>
           </div>
         )}
 
@@ -333,24 +343,29 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
             href={explorerTxUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-xl border border-success/20 bg-success/5 p-3 text-sm font-medium text-success hover:underline"
+            className="flex items-center justify-between p-3.5 border border-emerald-500/30 bg-emerald-500/15 rounded-xl text-[10px] text-emerald-400 font-bold hover:bg-emerald-500/20 transition-all duration-300"
           >
-            View transaction
+            <span>⚡ TRANSACTION BROADCAST SUCCESSFUL</span>
+            <span className="underline">EXPLORER ↗</span>
           </a>
         )}
 
-        {/* CTA Button */}
+        {/* Execution CTA Button */}
         <button
           type="button"
           onClick={account ? submitTrade : connectWallet}
           disabled={connecting || pending || loadingMarket || (account ? !canSubmit : false)}
-          className="btn btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`w-full py-4 rounded-xl font-bold uppercase text-xs tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+            selectedOutcome === 'NO' 
+              ? 'bg-red-500 hover:bg-red-600 text-white shadow-md shadow-red-500/10' 
+              : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-500/10'
+          }`}
         >
-          {connecting && 'Connecting...'}
-          {pending && 'Confirming...'}
-          {!connecting && !pending && !account && 'Connect Wallet'}
-          {!connecting && !pending && account && activeTab === 'buy' && `Buy ${selectedSide.toUpperCase()}`}
-          {!connecting && !pending && account && activeTab === 'sell' && `Sell ${selectedSide.toUpperCase()}`}
+          {connecting && 'Synchronizing Wallet Provider...'}
+          {pending && 'Broadcasting Contract Action...'}
+          {!connecting && !pending && !account && 'Connect Injected Wallet'}
+          {!connecting && !pending && account && activeTab === 'buy' && `TRANSACT ${selectedSide.toUpperCase()} POSITION`}
+          {!connecting && !pending && account && activeTab === 'sell' && `DISPENSE ${selectedSide.toUpperCase()} POSITION`}
         </button>
 
         {hasClaim && (
@@ -358,11 +373,12 @@ const TradingPanel = ({ outcomes, endDate, marketId }: TradingPanelProps) => {
             type="button"
             onClick={claim}
             disabled={pending}
-            className="btn btn-outline w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl border border-white/[0.08] hover:bg-white/[0.04] transition-all font-bold text-xs uppercase"
           >
-            Claim {formatTokenAmount(position?.claimable ?? 0n)} WSTETH
+            Settle Claim ({formatTokenAmount(position?.claimable || 0n)} USDC)
           </button>
         )}
+
       </div>
     </div>
   );

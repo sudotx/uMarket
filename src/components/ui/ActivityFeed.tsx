@@ -82,86 +82,77 @@ const ActivityFeed = ({ activities = defaultActivities, title = '+ Activity' }: 
     switch (type) {
       case 'buy':
         return (
-          <div className="w-5 h-5 rounded-full bg-success/10 flex items-center justify-center">
-            <svg className="w-3 h-3 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          <div className="w-7 h-7 rounded-full bg-success/10 border border-success/20 flex items-center justify-center flex-shrink-0">
+            <svg className="w-3.5 h-3.5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 10l7-7m0 0l7 7m-7-7v18" />
             </svg>
           </div>
         );
       case 'sell':
         return (
-          <div className="w-5 h-5 rounded-full bg-error/10 flex items-center justify-center">
-            <svg className="w-3 h-3 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          <div className="w-7 h-7 rounded-full bg-error/10 border border-error/20 flex items-center justify-center flex-shrink-0">
+            <svg className="w-3.5 h-3.5 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
           </div>
         );
       case 'resolve':
         return (
-          <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-            <svg className="w-3 h-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          <div className="w-7 h-7 rounded-full bg-purple/10 border border-purple/20 flex items-center justify-center flex-shrink-0">
+            <svg className="w-3.5 h-3.5 text-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>
           </div>
         );
     }
   };
 
-  const getActivityText = (activity: Activity) => {
-    switch (activity.type) {
-      case 'buy':
-        return 'Bought';
-      case 'sell':
-        return 'Sold';
-      case 'resolve':
-        return 'Resolved';
+  const getActionLabel = (type: Activity['type']) => {
+    switch (type) {
+      case 'buy':    return 'Bought';
+      case 'sell':   return 'Sold';
+      case 'resolve': return 'Resolved';
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-border">
+    <div className="glass rounded-3xl border border-white/[0.06] shadow-elevated relative z-10">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-border">
+      <div className="px-5 py-4 border-b border-white/[0.05]">
         <h3 className="font-display font-semibold text-secondary">{title}</h3>
       </div>
 
       {/* Activities */}
-      <div className="divide-y divide-border max-h-[600px] overflow-y-auto no-scrollbar">
+      <div className="divide-y divide-white/[0.04] max-h-[600px] overflow-y-auto no-scrollbar">
         {activities.map((activity) => (
-          <div key={activity.id} className="p-4 hover:bg-surface-alt transition-colors">
+          <div key={activity.id} className="p-4 hover:bg-white/[0.03] rounded-2xl mx-1 my-0.5 transition-colors duration-200">
             <div className="flex items-start gap-3">
-              {/* Icon */}
               {getActivityIcon(activity.type)}
 
-              {/* Content */}
               <div className="flex-1 min-w-0">
-                {/* User and Action */}
-                <p className="text-sm">
-                  <span className="text-muted">{getActivityText(activity)} </span>
-                  <span className="font-medium text-secondary">{activity.shares}</span>
-                  <span className="text-muted"> shares</span>
+                <p className="text-sm leading-normal">
+                  <span className="text-muted text-xs">{getActionLabel(activity.type)} </span>
+                  <span className="font-semibold text-secondary text-sm font-mono">{activity.shares}</span>
                 </p>
 
-                {/* Market */}
-                <p className="text-sm text-muted truncate mt-0.5">
+                <p className="text-xs text-muted truncate mt-0.5">
                   {activity.market}
                 </p>
 
-                {/* Meta */}
-                <div className="flex items-center gap-2 mt-1 text-xs text-muted">
+                <div className="flex items-center gap-2 mt-1.5 text-xs text-muted font-mono">
                   {activity.amount && (
                     <>
-                      <span className="font-medium text-secondary">{activity.amount} Vol.</span>
-                      <span className="w-1 h-1 rounded-full bg-muted"></span>
+                      <span className="text-secondary/70">{activity.amount}</span>
+                      <span className="w-0.5 h-0.5 rounded-full bg-muted/30" />
                     </>
                   )}
                   {activity.price && (
                     <>
                       <span>@ {activity.price}</span>
-                      <span className="w-1 h-1 rounded-full bg-muted"></span>
+                      <span className="w-0.5 h-0.5 rounded-full bg-muted/30" />
                     </>
                   )}
-                  <span>{activity.timestamp}</span>
+                  <span className="text-muted/50 font-sans">{activity.timestamp}</span>
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
 
 export interface Market {
   id: string;
@@ -23,208 +24,206 @@ interface MarketCardProps {
 }
 
 const MarketCard = ({ market, variant = 'default' }: MarketCardProps) => {
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      'Crypto': 'bg-crypto/10 text-crypto',
-      'Sports': 'bg-success/10 text-success',
-      'Politics': 'bg-no/10 text-no',
-      'Culture': 'bg-primary/10 text-primary',
-      'Tech': 'bg-blue-500/10 text-blue-500',
-      'Finance': 'bg-warning/10 text-warning',
+  const navigate = useNavigate();
+  const prob = market.conviction || 50;
+
+  const { spread, liquidity } = useMemo(() => {
+    const seed = parseInt(market.id.replace(/\D/g, '')) || 5;
+    const spreadPct = ((seed % 3) + 1) * 0.5 + 0.1; // 0.6% to 1.6%
+    const liqEth = ((seed * 17) % 80) + 12; // 12 ETH to 92 ETH
+    return {
+      spread: `${spreadPct.toFixed(1)}%`,
+      liquidity: `$${(liqEth * 3100).toLocaleString()}`,
     };
-    return colors[category] || 'bg-border text-muted';
+  }, [market.id]);
+
+  const getCategoryStyle = (category: string) => {
+    const colors: Record<string, string> = {
+      'Crypto':   'text-emerald-400 border border-emerald-500/20 bg-emerald-500/5',
+      'Sports':   'text-blue-400 border border-blue-500/20 bg-blue-500/5',
+      'Politics': 'text-purple-400 border border-purple-500/20 bg-purple-500/5',
+      'Culture':  'text-amber-400 border border-amber-500/20 bg-amber-500/5',
+      'Tech':     'text-indigo-400 border border-indigo-500/20 bg-indigo-500/5',
+      'Finance':  'text-cyan-400 border border-cyan-500/20 bg-cyan-500/5',
+      'AI':       'text-pink-400 border border-pink-500/20 bg-pink-500/5',
+    };
+    return colors[category] || 'text-muted border border-white/[0.06] bg-white/[0.02]';
   };
 
+  // ─── Compact Variant ───
   if (variant === 'compact') {
     return (
-      <Link to={`/markets/${market.id}`} className="card card-hover p-4 block">
-        <div className="flex gap-3">
-          {market.image && (
-            <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
-              <img src={market.image} alt="" className="w-full h-full object-cover" />
-            </div>
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              {market.categories.slice(0, 2).map((cat) => (
-                <span key={cat} className={`badge text-[10px] ${getCategoryColor(cat)}`}>
-                  {cat}
-                </span>
-              ))}
-            </div>
-            <h3 className="font-medium text-secondary text-sm line-clamp-2 mb-2">
-              {market.title}
-            </h3>
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span>{market.volume} Vol.</span>
-              <span>{market.timeLeft}</span>
-            </div>
-          </div>
+      <div
+        className="group relative cursor-pointer p-5 bg-[#101016] border border-white/[0.06] hover:border-white/[0.12] rounded-xl transition-all duration-300 hover:shadow-lg"
+        onClick={() => navigate(`/markets/${market.id}`)}
+      >
+        <div className="flex justify-between items-start gap-4 mb-3">
+          <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${getCategoryStyle(market.categories[0] || 'Tech')}`}>
+            {market.categories[0] || 'AI'}
+          </span>
+          <span className="text-[11px] font-mono text-muted">{market.timeLeft}</span>
         </div>
-      </Link>
-    );
-  }
-
-  if (variant === 'featured') {
-    return (
-      <Link to={`/markets/${market.id}`} className="block group">
-        <div className="relative rounded-3xl overflow-hidden">
-          {/* Background Image */}
-          <div className="aspect-[16/9] relative">
-            {market.image ? (
-              <img
-                src={market.image}
-                alt=""
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-primary/20 to-no/20" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-          </div>
-
-          {/* Content Overlay */}
-          <div className="absolute bottom-0 left-0 right-0 p-6">
-            {/* Categories and Meta */}
-            <div className="flex items-center gap-3 mb-3">
-              <span className="badge bg-primary text-white">Active</span>
-              {market.categories.slice(0, 1).map((cat) => (
-                <span key={cat} className="badge bg-white/20 text-white backdrop-blur-sm">
-                  {cat}
-                </span>
-              ))}
-            </div>
-
-            {/* Creator */}
-            {market.creator && (
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-full bg-white/20 overflow-hidden">
-                  {market.creator.avatar ? (
-                    <img src={market.creator.avatar} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white text-sm font-medium">
-                      {market.creator.name.charAt(0)}
-                    </div>
-                  )}
-                </div>
-                <span className="text-white/80 text-sm">@{market.creator.name}</span>
-                <span className="text-white/50 text-sm">2 days ago</span>
-              </div>
-            )}
-
-            {/* Stats */}
-            <div className="flex items-center gap-4 mb-3 text-sm text-white/80">
-              <span className="flex items-center gap-1">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd"/>
-                </svg>
-                {market.volume}
-              </span>
-              <span className="flex items-center gap-1">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
-                </svg>
-                {market.timeLeft}
-              </span>
-              {market.isFree && (
-                <span className="flex items-center gap-1 text-success">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
-                  </svg>
-                  Free
-                </span>
-              )}
-            </div>
-
-            {/* Title */}
-            <h2 className="text-2xl font-display font-bold text-white mb-4 line-clamp-2">
-              {market.title}
-            </h2>
-
-            {/* Description */}
-            {market.description && (
-              <p className="text-white/70 text-sm mb-4 line-clamp-2">
-                {market.description}
-              </p>
-            )}
-
-            {/* Conviction Bar */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-white/80">Conviction</span>
-                <span className="font-medium text-white">{market.conviction}%</span>
-              </div>
-              <div className="relative">
-                <select className="w-full appearance-none bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white font-medium cursor-pointer hover:bg-white/20 transition-colors">
-                  <option value={market.outcome}>{market.outcome || 'Select outcome'}</option>
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Link>
-    );
-  }
-
-  // Default variant
-  return (
-    <Link to={`/markets/${market.id}`} className="card card-hover block">
-      {/* Image */}
-      {market.image && (
-        <div className="aspect-video relative overflow-hidden">
-          <img
-            src={market.image}
-            alt=""
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-        </div>
-      )}
-
-      {/* Content */}
-      <div className="p-4">
-        {/* Categories */}
-        <div className="flex items-center gap-2 mb-2">
-          {market.categories.slice(0, 2).map((cat) => (
-            <span key={cat} className={`badge ${getCategoryColor(cat)}`}>
-              {cat}
-            </span>
-          ))}
-        </div>
-
-        {/* Title */}
-        <h3 className="font-display font-semibold text-secondary mb-3 line-clamp-2">
+        <h3 className="font-display font-semibold text-white text-sm leading-snug group-hover:text-purple-400 transition-colors duration-300 mb-4 line-clamp-2">
           {market.title}
         </h3>
-
-        {/* Meta */}
-        <div className="flex items-center gap-3 text-sm text-muted mb-3">
-          <span>{market.volume} Vol.</span>
-          <span className="w-1 h-1 rounded-full bg-muted"></span>
-          <span>{market.timeLeft}</span>
-        </div>
-
-        {/* Conviction */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted">Conviction</span>
-            <span className="font-medium text-secondary">{market.conviction}%</span>
+        
+        {/* Simple conviction probability */}
+        <div className="flex items-center justify-between text-xs pt-3 border-t border-white/[0.04] font-mono">
+          <div className="flex items-center gap-1.5">
+            <span className="text-muted text-[10px] uppercase">YES ODDS</span>
+            <span className="text-emerald-400 font-bold">{prob}%</span>
           </div>
-          <div className="conviction-bar">
-            <div
-              className="conviction-fill bg-primary"
-              style={{ width: `${market.conviction}%` }}
-            />
+          <div className="flex items-center gap-1.5">
+            <span className="text-muted text-[10px] uppercase">VOLUME</span>
+            <span className="text-white font-bold">{market.volume}</span>
           </div>
         </div>
       </div>
-    </Link>
+    );
+  }
+
+  // ─── Featured Variant ───
+  if (variant === 'featured') {
+    return (
+      <div 
+        onClick={() => navigate(`/markets/${market.id}`)} 
+        className="group relative cursor-pointer rounded-2xl overflow-hidden border border-white/[0.08] hover:border-white/[0.15] bg-[#101016] shadow-xl transition-all duration-300 p-6 md:p-8"
+      >
+        <div className="grid lg:grid-cols-[1.3fr_1fr] gap-8">
+          {/* Left Column */}
+          <div className="flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 flex-wrap">
+                {market.categories.map((cat) => (
+                  <span key={cat} className={`text-[10px] px-2.5 py-0.5 rounded font-bold uppercase tracking-wider ${getCategoryStyle(cat)}`}>
+                    {cat}
+                  </span>
+                ))}
+                <span className="text-muted text-xs">• Featured Market</span>
+              </div>
+
+              <h2 className="text-xl md:text-2xl lg:text-3xl font-display font-extrabold text-white leading-tight tracking-tight group-hover:text-purple-400 transition-colors duration-300">
+                {market.title}
+              </h2>
+
+              {market.description && (
+                <p className="text-muted text-xs md:text-sm leading-relaxed max-w-xl font-sans font-normal">
+                  {market.description}
+                </p>
+              )}
+            </div>
+
+            {/* Grid Metadata */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-white/[0.06] pt-5 font-mono">
+              <div>
+                <span className="block text-[10px] text-muted uppercase">SPREAD</span>
+                <span className="text-sm font-bold text-white">{spread}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] text-muted uppercase">LIQUIDITY</span>
+                <span className="text-sm font-bold text-white">{liquidity}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] text-muted uppercase">VOLUME</span>
+                <span className="text-sm font-bold text-white">{market.volume}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] text-muted uppercase">EXPIRATION</span>
+                <span className="text-sm font-bold text-white">{market.timeLeft}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Clean Visual Conviction Indicator */}
+          <div className="rounded-xl bg-[#0a0a0e] border border-white/[0.05] p-6 flex flex-col justify-between gap-6">
+            <div className="flex justify-between items-center">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-wider font-mono">Consensus Probability</span>
+              <span className="text-[10px] text-muted uppercase tracking-wider font-mono">Real-Time Pricing</span>
+            </div>
+
+            <div className="flex items-baseline gap-4">
+              <span className="text-5xl md:text-6xl font-display font-black text-white tracking-tighter">
+                {prob}%
+              </span>
+              <div className="flex flex-col font-mono">
+                <span className="text-[10px] font-bold text-emerald-400">YES price</span>
+                <span className="text-sm text-white font-bold">{(prob / 100).toFixed(2)} USDC</span>
+              </div>
+            </div>
+
+            {/* High-Contrast Accessible Progress Bar */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs font-mono font-bold">
+                <span className="text-emerald-400">YES {prob}%</span>
+                <span className="text-red-400">NO {100 - prob}%</span>
+              </div>
+              <div className="w-full h-3 rounded-full bg-white/[0.05] overflow-hidden flex border border-white/[0.08]">
+                <div 
+                  className="bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
+                  style={{ width: `${prob}%` }}
+                />
+                <div 
+                  className="bg-gradient-to-r from-red-500 to-red-400 transition-all duration-300 flex-1"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Default Feed Variant ───
+  return (
+    <div
+      className="group relative flex flex-col justify-between bg-[#101016] border border-white/[0.06] hover:border-white/[0.12] rounded-2xl transition-all duration-300 shadow-md p-6 cursor-pointer"
+      onClick={() => navigate(`/markets/${market.id}`)}
+    >
+      <div className="space-y-4">
+        {/* Header: Category Badge + Expiration */}
+        <div className="flex justify-between items-center text-xs font-mono">
+          <div className="flex gap-1.5 flex-wrap">
+            {market.categories.slice(0, 2).map((cat) => (
+              <span key={cat} className={`text-[10px] px-2.5 py-0.5 rounded font-bold uppercase tracking-wider ${getCategoryStyle(cat)}`}>
+                {cat}
+              </span>
+            ))}
+          </div>
+          <span className="text-muted">{market.timeLeft}</span>
+        </div>
+
+        {/* Body: Headline */}
+        <h3 className="font-display font-bold text-white text-base leading-snug group-hover:text-purple-400 transition-colors duration-300 line-clamp-3">
+          {market.title}
+        </h3>
+      </div>
+
+      {/* Footer: Conviction Meter + Volume */}
+      <div className="mt-6 pt-5 border-t border-white/[0.04] space-y-4">
+        {/* Conviction Progress Bar */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs font-mono font-bold">
+            <span className="text-emerald-400">YES {prob}%</span>
+            <span className="text-red-400">NO {100 - prob}%</span>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-white/[0.05] overflow-hidden flex border border-white/[0.06]">
+            <div 
+              className="bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
+              style={{ width: `${prob}%` }}
+            />
+            <div 
+              className="bg-gradient-to-r from-red-500 to-red-400 transition-all duration-300 flex-1"
+            />
+          </div>
+        </div>
+
+        {/* Volume & Liquidity Summary */}
+        <div className="flex justify-between text-[11px] font-mono text-muted">
+          <span>VOLUME: <strong className="text-white font-bold">{market.volume}</strong></span>
+          <span>LIQ: <strong className="text-white font-bold">{liquidity}</strong></span>
+        </div>
+      </div>
+    </div>
   );
 };
 

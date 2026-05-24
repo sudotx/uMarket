@@ -3,25 +3,24 @@ import { useState } from 'react';
 interface Trader {
   rank: number;
   name: string;
-  avatar?: string;
+  avatarColor: string;
   volume: string;
   profit: string;
   profitPercent: number;
-  trades: number;
   winRate: number;
+  streak: number;
+  influence: string;
 }
 
 const mockTraders: Trader[] = [
-  { rank: 1, name: 'cryptowhale', volume: '$2.4M', profit: '+$340k', profitPercent: 14.2, trades: 1245, winRate: 68 },
-  { rank: 2, name: 'prediction_king', volume: '$1.8M', profit: '+$280k', profitPercent: 15.6, trades: 892, winRate: 71 },
-  { rank: 3, name: '0x_hunter', volume: '$1.5M', profit: '+$195k', profitPercent: 13.0, trades: 654, winRate: 65 },
-  { rank: 4, name: 'alpha_trader', volume: '$1.2M', profit: '+$156k', profitPercent: 13.0, trades: 543, winRate: 62 },
-  { rank: 5, name: 'market_maven', volume: '$980k', profit: '+$127k', profitPercent: 13.0, trades: 432, winRate: 64 },
-  { rank: 6, name: 'defi_degen', volume: '$850k', profit: '+$102k', profitPercent: 12.0, trades: 387, winRate: 59 },
-  { rank: 7, name: 'conviction_caller', volume: '$720k', profit: '+$86k', profitPercent: 11.9, trades: 298, winRate: 61 },
-  { rank: 8, name: 'smart_money', volume: '$650k', profit: '+$78k', profitPercent: 12.0, trades: 265, winRate: 63 },
-  { rank: 9, name: 'trend_follower', volume: '$590k', profit: '+$65k', profitPercent: 11.0, trades: 234, winRate: 58 },
-  { rank: 10, name: 'risk_taker', volume: '$520k', profit: '+$57k', profitPercent: 11.0, trades: 198, winRate: 55 },
+  { rank: 1, name: 'cryptowhale', avatarColor: 'from-purple-500 to-indigo-500', volume: '$2.42M', profit: '+$340.5k', profitPercent: 14.2, winRate: 68, streak: 8, influence: '98/100' },
+  { rank: 2, name: 'prediction_king', avatarColor: 'from-blue-500 to-indigo-500', volume: '$1.85M', profit: '+$280.2k', profitPercent: 15.6, winRate: 71, streak: 12, influence: '94/100' },
+  { rank: 3, name: '0x_quantum_whale', avatarColor: 'from-pink-500 to-rose-500', volume: '$1.51M', profit: '+$195.4k', profitPercent: 13.0, winRate: 65, streak: 5, influence: '91/100' },
+  { rank: 4, name: 'alpha_trader', avatarColor: 'from-emerald-500 to-teal-500', volume: '$1.24M', profit: '+$156.1k', profitPercent: 12.5, winRate: 62, streak: 3, influence: '88/100' },
+  { rank: 5, name: 'market_maven', avatarColor: 'from-purple-500 to-pink-500', volume: '$980k', profit: '+$127.8k', profitPercent: 13.0, winRate: 64, streak: 4, influence: '86/100' },
+  { rank: 6, name: 'defi_degen', avatarColor: 'from-blue-500 to-emerald-500', volume: '$850k', profit: '+$102.3k', profitPercent: 12.0, winRate: 59, streak: -2, influence: '81/100' },
+  { rank: 7, name: 'conviction_caller', avatarColor: 'from-pink-500 to-amber-500', volume: '$720k', profit: '+$86.5k', profitPercent: 11.9, winRate: 61, streak: 6, influence: '79/100' },
+  { rank: 8, name: 'smart_money', avatarColor: 'from-purple-500 to-blue-500', volume: '$650k', profit: '+$78.1k', profitPercent: 12.0, winRate: 63, streak: 1, influence: '74/100' },
 ];
 
 const timeFilters = ['24H', '7D', '30D', 'All Time'];
@@ -29,34 +28,47 @@ const timeFilters = ['24H', '7D', '30D', 'All Time'];
 const LeaderboardPage = () => {
   const [activeFilter, setActiveFilter] = useState('All Time');
 
-  const getRankBadge = (rank: number) => {
-    if (rank === 1) return 'bg-yellow-400 text-yellow-900';
-    if (rank === 2) return 'bg-gray-300 text-gray-700';
-    if (rank === 3) return 'bg-orange-400 text-orange-900';
-    return 'bg-surface-alt text-muted';
+  const getRankStyle = (rank: number) => {
+    if (rank === 1) return { text: 'text-amber-400', border: 'border-amber-500/30' };
+    if (rank === 2) return { text: 'text-slate-300', border: 'border-slate-400/30' };
+    if (rank === 3) return { text: 'text-amber-600', border: 'border-amber-700/30' };
+    return { text: 'text-muted', border: 'border-white/[0.06]' };
   };
 
+  const podium = [mockTraders[1], mockTraders[0], mockTraders[2]]; // 2nd, 1st, 3rd
+  const podiumLabels = ['2nd Place', '1st Place', '3rd Place'];
+
   return (
-    <div className="min-h-screen bg-surface">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen text-secondary font-sans bg-[#0a0a0e] pb-20">
+      
+      {/* Soft background glow */}
+      <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto px-6 pt-12 space-y-12 relative z-10">
+        
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-display font-display font-bold text-secondary mb-4">
-            Leaderboard
+        <div className="text-center max-w-xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-purple-400">
+            Speculator Roster
+          </div>
+          <h1 className="text-3xl md:text-4xl font-display font-black text-white uppercase tracking-tight">
+            LEADERBOARD WORKSPACE
           </h1>
-          <p className="text-lg text-muted max-w-2xl mx-auto">
-            Top traders ranked by profit. See who's making the best predictions.
+          <p className="text-sm text-muted leading-relaxed font-normal">
+            Traders ranked by absolute net returns and prediction streaks. Performance aggregates resolved directly on-chain.
           </p>
         </div>
 
-        {/* Filters */}
-        <div className="flex items-center justify-center gap-2 mb-8">
+        {/* Time Filters */}
+        <div className="flex items-center justify-center gap-1 bg-[#060608] border border-white/[0.05] p-1 rounded-xl max-w-sm mx-auto font-mono text-[10px]">
           {timeFilters.map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`pill ${
-                activeFilter === filter ? 'pill-active' : 'pill-default'
+              className={`flex-1 py-2 rounded-lg font-bold uppercase transition-all ${
+                activeFilter === filter
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'text-muted hover:text-white'
               }`}
             >
               {filter}
@@ -64,118 +76,134 @@ const LeaderboardPage = () => {
           ))}
         </div>
 
-        {/* Top 3 Podium */}
-        <div className="flex items-end justify-center gap-4 mb-12">
-          {/* 2nd Place */}
-          <div className="flex flex-col items-center">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-2xl font-bold text-white mb-3">
-              {mockTraders[1].name.charAt(0).toUpperCase()}
-            </div>
-            <div className="w-6 h-6 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center text-xs font-bold -mt-1 mb-2">
-              2
-            </div>
-            <p className="font-medium text-secondary">{mockTraders[1].name}</p>
-            <p className="text-sm text-success font-medium">{mockTraders[1].profit}</p>
-            <div className="w-24 h-24 bg-gray-200 rounded-t-lg mt-4"></div>
-          </div>
+        {/* Top 3 Podium Cards */}
+        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto items-end pt-4">
+          {podium.map((trader, i) => {
+            const style = getRankStyle(trader.rank);
+            const isFirst = trader.rank === 1;
 
-          {/* 1st Place */}
-          <div className="flex flex-col items-center -mb-4">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center text-3xl font-bold text-white mb-3 ring-4 ring-yellow-300/50">
-              {mockTraders[0].name.charAt(0).toUpperCase()}
-            </div>
-            <div className="w-8 h-8 rounded-full bg-yellow-400 text-yellow-900 flex items-center justify-center text-sm font-bold -mt-1 mb-2">
-              1
-            </div>
-            <p className="font-semibold text-secondary text-lg">{mockTraders[0].name}</p>
-            <p className="text-success font-bold">{mockTraders[0].profit}</p>
-            <div className="w-28 h-32 bg-yellow-100 rounded-t-lg mt-4"></div>
-          </div>
+            return (
+              <div
+                key={trader.rank}
+                className={`rounded-2xl border p-6 text-center bg-[#101016] transition-all relative ${
+                  isFirst
+                    ? 'border-amber-400/40 shadow-lg shadow-amber-400/5 py-8 md:scale-[1.04]'
+                    : 'border-white/[0.06] hover:border-white/[0.12]'
+                }`}
+              >
+                {/* Visual Rank Tag */}
+                <span className="absolute top-4 left-4 font-mono text-[9px] font-bold text-muted">RANK #{trader.rank}</span>
+                
+                {/* Avatar Badge */}
+                <div className="relative w-16 h-16 mx-auto mb-4">
+                  <div
+                    className={`rounded-xl w-full h-full bg-gradient-to-r ${trader.avatarColor} text-white font-display font-extrabold text-xl flex items-center justify-center`}
+                  >
+                    {trader.name.charAt(0).toUpperCase()}
+                  </div>
+                  {trader.streak > 0 && (
+                    <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-white border border-[#0a0a0e] text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-md">
+                      🔥 {trader.streak}
+                    </span>
+                  )}
+                </div>
 
-          {/* 3rd Place */}
-          <div className="flex flex-col items-center">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-orange-400 to-orange-500 flex items-center justify-center text-2xl font-bold text-white mb-3">
-              {mockTraders[2].name.charAt(0).toUpperCase()}
-            </div>
-            <div className="w-6 h-6 rounded-full bg-orange-400 text-orange-900 flex items-center justify-center text-xs font-bold -mt-1 mb-2">
-              3
-            </div>
-            <p className="font-medium text-secondary">{mockTraders[2].name}</p>
-            <p className="text-sm text-success font-medium">{mockTraders[2].profit}</p>
-            <div className="w-24 h-16 bg-orange-100 rounded-t-lg mt-4"></div>
-          </div>
+                <h3 className="font-display font-extrabold text-white text-base">@{trader.name}</h3>
+                <p className="text-xs text-muted mb-4 font-mono">Influence: <span className="text-purple-400 font-bold">{trader.influence}</span></p>
+
+                <div className="space-y-2 border-t border-white/[0.04] pt-4 text-xs font-mono">
+                  <div className="flex justify-between">
+                    <span className="text-muted">VOLUME:</span>
+                    <strong className="text-white">{trader.volume}</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted">NET PROFIT:</span>
+                    <strong className="text-emerald-400">{trader.profit}</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted">WIN RATE:</span>
+                    <strong className="text-white">{trader.winRate}%</strong>
+                  </div>
+                </div>
+
+                {/* Pedestal Tag */}
+                <div className={`mt-6 text-[10px] font-mono font-bold uppercase tracking-wider ${style.text}`}>
+                  {podiumLabels[i]}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Full Leaderboard Table */}
-        <div className="card overflow-hidden">
+        {/* Dense Leaderboard Table */}
+        <div className="rounded-2xl border border-white/[0.06] overflow-hidden bg-[#101016] shadow-xl">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full border-collapse">
               <thead>
-                <tr className="border-b border-border">
-                  <th className="px-6 py-4 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Rank
-                  </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Trader
-                  </th>
-                  <th className="px-6 py-4 text-right text-xs font-medium text-muted uppercase tracking-wider">
-                    Volume
-                  </th>
-                  <th className="px-6 py-4 text-right text-xs font-medium text-muted uppercase tracking-wider">
-                    Profit
-                  </th>
-                  <th className="px-6 py-4 text-right text-xs font-medium text-muted uppercase tracking-wider">
-                    Trades
-                  </th>
-                  <th className="px-6 py-4 text-right text-xs font-medium text-muted uppercase tracking-wider">
-                    Win Rate
-                  </th>
+                <tr className="border-b border-white/[0.05] bg-black/35 text-[10px] text-muted font-mono font-bold uppercase tracking-wider text-left">
+                  <th className="px-6 py-4">Rank</th>
+                  <th className="px-6 py-4">Trader Account</th>
+                  <th className="px-6 py-4 text-right">Volume</th>
+                  <th className="px-6 py-4 text-right">Net Return</th>
+                  <th className="px-6 py-4 text-right">Streak</th>
+                  <th className="px-6 py-4 text-right">Influence</th>
+                  <th className="px-6 py-4 text-right">Win Rate</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
-                {mockTraders.map((trader) => (
-                  <tr key={trader.rank} className="hover:bg-surface-alt transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${getRankBadge(trader.rank)}`}>
-                        {trader.rank}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-no flex items-center justify-center text-white font-medium">
-                          {trader.name.charAt(0).toUpperCase()}
+              <tbody className="divide-y divide-white/[0.03] text-xs font-mono font-bold">
+                {mockTraders.map((trader) => {
+                  const style = getRankStyle(trader.rank);
+                  const isPositiveStreak = trader.streak > 0;
+                  return (
+                    <tr
+                      key={trader.rank}
+                      className="hover:bg-white/[0.02] transition-colors duration-200"
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/[0.03] border border-white/[0.06] ${style.text}`}
+                        >
+                          {trader.rank}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-lg bg-gradient-to-r ${trader.avatarColor} text-white font-display font-extrabold text-xs flex items-center justify-center`}
+                          >
+                            {trader.name.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="text-white">@{trader.name}</span>
                         </div>
-                        <span className="font-medium text-secondary">@{trader.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right font-medium text-secondary">
-                      {trader.volume}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                      <span className="font-bold text-success">{trader.profit}</span>
-                      <span className="text-xs text-muted ml-1">({trader.profitPercent}%)</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-muted">
-                      {trader.trades.toLocaleString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                      <span className={`font-medium ${trader.winRate >= 60 ? 'text-success' : 'text-muted'}`}>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-white">
+                        {trader.volume}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <span className="text-emerald-400 font-bold">{trader.profit}</span>
+                        <span className="text-[10px] text-muted ml-1.5 font-normal">({trader.profitPercent}%)</span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <span className={`px-2 py-0.5 rounded-lg ${
+                          isPositiveStreak ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
+                        }`}>
+                          {isPositiveStreak ? `🔥 +${trader.streak}` : `❄️ ${trader.streak}`}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-purple-400">
+                        {trader.influence}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-white">
                         {trader.winRate}%
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
 
-        {/* Load More */}
-        <div className="text-center mt-8">
-          <button className="btn btn-outline">
-            Load More Traders
-          </button>
-        </div>
       </div>
     </div>
   );
