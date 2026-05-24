@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,83 +7,83 @@
 /* ─── Theme Variables ─────────────────────────────────────────────────────── */
 
 :root {
-  /* Aurora Fluid — Dark (default) */
-  --c-surface:        8 0 18;         /* #080012 */
-  --c-surface-alt:    14 1 24;        /* #0E0118 */
-  --c-surface-raised: 22 2 42;        /* #16022A */
+  /* Cockpit Layers - Dark Graphite and Charcoal */
+  --c-surface:        10 10 14;       /* #0a0a0e */
+  --c-surface-alt:    16 16 22;       /* #101016 */
+  --c-surface-raised: 24 24 34;       /* #181822 */
   --c-text-primary:   243 244 246;    /* #F3F4F6 */
-  --c-text-muted:     156 163 175;    /* #9CA3AF */
+  --c-text-muted:     139 146 160;    /* #8B92A0 */
 
-  /* Aurora glass effects — heavier blur, purple tint */
-  --glass-bg:           rgba(22, 2, 42, 0.45);
-  --glass-border:       rgba(255, 255, 255, 0.06);
-  --glass-shadow:       0 8px 32px 0 rgba(0, 0, 0, 0.5);
-  --glass-dark-bg:      rgba(8, 0, 18, 0.75);
-  --glass-dark-border:  rgba(255, 255, 255, 0.10);
-  --glass-dark-shadow:  0 20px 60px 0 rgba(0, 0, 0, 0.7);
+  /* Cybernetic Glass Effects - High opacity, heavy blur, minimal borders */
+  --glass-bg:           rgba(10, 10, 14, 0.75);
+  --glass-border:       rgba(255, 255, 255, 0.05);
+  --glass-shadow:       0 8px 32px 0 rgba(0, 0, 0, 0.8);
+  --glass-dark-bg:      rgba(6, 6, 8, 0.9);
+  --glass-dark-border:  rgba(255, 255, 255, 0.08);
+  --glass-dark-shadow:  0 20px 60px 0 rgba(0, 0, 0, 0.95);
 
-  /* Aurora orb colors */
-  --aurora-orb-1: rgba(124, 58, 237, 0.25);
-  --aurora-orb-2: rgba(255, 46, 147, 0.20);
-  --aurora-orb-3: rgba(6, 182, 212, 0.18);
+  /* Deep space tactical flows */
+  --aurora-orb-1: rgba(124, 58, 237, 0.12);
+  --aurora-orb-2: rgba(255, 46, 147, 0.10);
+  --aurora-orb-3: rgba(6, 182, 212, 0.08);
 
-  /* Interactive overlays */
-  --surface-hover:  rgba(255, 255, 255, 0.04);
-  --surface-active: rgba(255, 255, 255, 0.08);
-  --border-subtle:  rgba(255, 255, 255, 0.07);
-  --border-medium:  rgba(255, 255, 255, 0.14);
+  /* Cyber cockpit active states */
+  --surface-hover:  rgba(255, 255, 255, 0.03);
+  --surface-active: rgba(255, 255, 255, 0.06);
+  --border-subtle:  rgba(255, 255, 255, 0.05);
+  --border-medium:  rgba(255, 255, 255, 0.1);
 
-  /* Gradient borders */
-  --grad-border-primary: linear-gradient(135deg, rgba(124,58,237,0.6), rgba(255,46,147,0.6));
-  --grad-border-subtle:  linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+  /* Tactical glowing gradient borders */
+  --grad-border-primary: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.4));
+  --grad-border-subtle:  linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
 
-  /* Component-specific */
-  --input-bg:               rgba(8, 0, 18, 0.6);
-  --tabs-bg:                rgba(8, 0, 18, 0.5);
-  --conviction-bar-bg:      rgba(255, 255, 255, 0.05);
-  --conviction-bar-border:  rgba(255, 255, 255, 0.04);
-  --dropdown-item-hover:    rgba(255, 255, 255, 0.05);
+  /* Component UI styling */
+  --input-bg:               rgba(6, 6, 8, 0.7);
+  --tabs-bg:                rgba(6, 6, 8, 0.6);
+  --conviction-bar-bg:      rgba(255, 255, 255, 0.03);
+  --conviction-bar-border:  rgba(255, 255, 255, 0.02);
+  --dropdown-item-hover:    rgba(255, 255, 255, 0.04);
 
-  /* Scrollbar */
-  --scrollbar-thumb:       rgba(124, 58, 237, 0.3);
-  --scrollbar-thumb-hover: rgba(124, 58, 237, 0.5);
+  /* Scrollbars - Glowing Cyber Violet */
+  --scrollbar-thumb:       rgba(124, 58, 237, 0.4);
+  --scrollbar-thumb-hover: rgba(124, 58, 237, 0.7);
 }
 
 :root.light {
-  /* Aurora Fluid — Light */
-  --c-surface:        248 246 255;    /* near-white, purple tint */
-  --c-surface-alt:    241 238 252;
-  --c-surface-raised: 234 230 248;
-  --c-text-primary:   15 5 40;
-  --c-text-muted:     100 90 130;
+  /* Override light mode entirely to enforce the high-density cyber dark cockpit aesthetics */
+  --c-surface:        10 10 14;
+  --c-surface-alt:    16 16 22;
+  --c-surface-raised: 24 24 34;
+  --c-text-primary:   243 244 246;
+  --c-text-muted:     139 146 160;
 
-  --glass-bg:           rgba(255, 255, 255, 0.70);
-  --glass-border:       rgba(124, 58, 237, 0.12);
-  --glass-shadow:       0 8px 32px 0 rgba(124, 58, 237, 0.08);
-  --glass-dark-bg:      rgba(255, 255, 255, 0.88);
-  --glass-dark-border:  rgba(124, 58, 237, 0.18);
-  --glass-dark-shadow:  0 16px 48px 0 rgba(124, 58, 237, 0.12);
+  --glass-bg:           rgba(10, 10, 14, 0.75);
+  --glass-border:       rgba(255, 255, 255, 0.05);
+  --glass-shadow:       0 8px 32px 0 rgba(0, 0, 0, 0.8);
+  --glass-dark-bg:      rgba(6, 6, 8, 0.9);
+  --glass-dark-border:  rgba(255, 255, 255, 0.08);
+  --glass-dark-shadow:  0 20px 60px 0 rgba(0, 0, 0, 0.95);
 
-  --aurora-orb-1: rgba(124, 58, 237, 0.08);
-  --aurora-orb-2: rgba(255, 46, 147, 0.07);
-  --aurora-orb-3: rgba(6, 182, 212, 0.06);
+  --aurora-orb-1: rgba(124, 58, 237, 0.12);
+  --aurora-orb-2: rgba(255, 46, 147, 0.10);
+  --aurora-orb-3: rgba(6, 182, 212, 0.08);
 
-  --surface-hover:  rgba(124, 58, 237, 0.05);
-  --surface-active: rgba(124, 58, 237, 0.09);
-  --border-subtle:  rgba(124, 58, 237, 0.10);
-  --border-medium:  rgba(124, 58, 237, 0.18);
+  --surface-hover:  rgba(255, 255, 255, 0.03);
+  --surface-active: rgba(255, 255, 255, 0.06);
+  --border-subtle:  rgba(255, 255, 255, 0.05);
+  --border-medium:  rgba(255, 255, 255, 0.1);
 
-  --grad-border-primary: linear-gradient(135deg, rgba(124,58,237,0.35), rgba(255,46,147,0.35));
-  --grad-border-subtle:  linear-gradient(135deg, rgba(0,0,0,0.08), rgba(0,0,0,0.04));
+  --grad-border-primary: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.4));
+  --grad-border-subtle:  linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
 
-  --input-bg:               rgba(255, 255, 255, 0.85);
-  --tabs-bg:                rgba(241, 238, 252, 0.80);
-  --conviction-bar-bg:      rgba(124, 58, 237, 0.07);
-  --conviction-bar-border:  rgba(124, 58, 237, 0.07);
-  --dropdown-item-hover:    rgba(124, 58, 237, 0.05);
+  --input-bg:               rgba(6, 6, 8, 0.7);
+  --tabs-bg:                rgba(6, 6, 8, 0.6);
+  --conviction-bar-bg:      rgba(255, 255, 255, 0.03);
+  --conviction-bar-border:  rgba(255, 255, 255, 0.02);
+  --dropdown-item-hover:    rgba(255, 255, 255, 0.04);
 
-  --scrollbar-thumb:       rgba(124, 58, 237, 0.2);
-  --scrollbar-thumb-hover: rgba(124, 58, 237, 0.35);
+  --scrollbar-thumb:       rgba(124, 58, 237, 0.4);
+  --scrollbar-thumb-hover: rgba(124, 58, 237, 0.7);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────────────── */
@@ -489,53 +489,7 @@
   }
 }
 
-/* ─── Aurora Keyframes ────────────────────────────────────────────────────── */
-
-@keyframes auroraDrift1 {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  25%       { transform: translate(80px, -60px) scale(1.1); }
-  50%       { transform: translate(-40px, 80px) scale(0.95); }
-  75%       { transform: translate(60px, 40px) scale(1.05); }
-}
-
-@keyframes auroraDrift2 {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  33%       { transform: translate(-100px, 60px) scale(1.15); }
-  66%       { transform: translate(50px, -80px) scale(0.9); }
-}
-
-@keyframes auroraDrift3 {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  40%       { transform: translate(70px, -40px) scale(1.1); }
-  80%       { transform: translate(-60px, 60px) scale(0.95); }
-}
-
-@keyframes auroraPulse {
-  0%, 100% { opacity: 0.2; }
-  50%       { opacity: 0.35; }
-}
-
-/* ─── Feed / Ticker Animations ────────────────────────────────────────────── */
-
-@keyframes tickerScroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-33.333%); }
-}
-
-@keyframes scrollUp {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(-50%); }
-}
-
-.animate-ticker-scroll {
-  animation: tickerScroll 28s linear infinite;
-  will-change: transform;
-}
-
-.animate-scroll-up {
-  animation: scrollUp 20s linear infinite;
-  will-change: transform;
-}
+/* AnimationsStreamline - Kept basic transitions for accessible overlays */
 
 /* ─── Theme-adaptive helpers ──────────────────────────────────────────────── */
 
@@ -598,5 +552,49 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Cockpit custom utilities */
+  .neon-border-green {
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+  }
+  .neon-border-green:hover {
+    border-color: rgba(16, 185, 129, 0.8);
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
+  }
+
+  .neon-border-red {
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+  }
+  .neon-border-red:hover {
+    border-color: rgba(239, 68, 68, 0.8);
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.3);
+  }
+
+  .neon-glow-text-green {
+    text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  }
+
+  .neon-glow-text-red {
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  }
+
+  .neon-glow-text-amber {
+    text-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  }
+
+  .terminal-grid {
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .cockpit-panel {
+    background: rgba(16, 16, 22, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.03);
   }
 }

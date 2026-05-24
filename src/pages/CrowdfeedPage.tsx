@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TiltCard } from '../components/ui';
 
 interface FeedItem {
   id: string;
-  type: 'prediction' | 'comment' | 'trade';
+  type: 'prediction' | 'trade' | 'comment';
   user: {
     name: string;
-    avatar?: string;
     verified?: boolean;
+    accuracy?: string;
   };
   content: string;
   market?: {
     id: string;
     title: string;
     outcome?: string;
+    odds?: string;
   };
   timestamp: string;
   likes: number;
@@ -26,260 +26,258 @@ const mockFeed: FeedItem[] = [
   {
     id: '1',
     type: 'prediction',
-    user: { name: 'cryptowhale', verified: true },
-    content: "Going big on PARIVISION here. Astralis has been underperforming lately and PARIVISION's recent form is incredible. Easy 2-0.",
-    market: { id: '7', title: 'PARIVISION to defeat Astralis in CS2 BLAST Bounty S1 Round or 16', outcome: 'PARIVISION Wins' },
-    timestamp: '2 hours ago',
-    likes: 45,
+    user: { name: 'cryptowhale', verified: true, accuracy: '68%' },
+    content: "OpenAI is shipping models fast. Scaling indicators are holding solid. The market is seriously mispricing YES on AGI BY 2028. Deployed another 12k YES contracts on Base.",
+    market: { id: '1', title: 'WILL OPENAI RELEASE AGI NATIVELY BEFORE 2028?', outcome: 'YES', odds: '74¢' },
+    timestamp: '14s ago',
+    likes: 84,
     comments: 12,
-    reposts: 8,
+    reposts: 9,
   },
   {
     id: '2',
     type: 'trade',
-    user: { name: '0x_Himeno' },
-    content: "Just bought 5000 shares of INDIA at 0.73. The home advantage is real and India's batting lineup is on fire.",
-    market: { id: '2', title: 'India vs New Zealand, 3rd ODI at Indore, Jan 18 2026', outcome: 'INDIA' },
-    timestamp: '4 hours ago',
-    likes: 23,
-    comments: 5,
-    reposts: 2,
+    user: { name: '0x_quantum_whale', accuracy: '71%' },
+    content: "Just bought 15,000 YES contracts on BTC HIT $500K. With the current institutional inflows and sovereign backing rumors, $500k by 2030 is near inevitable. Implied odds are incredibly favorable.",
+    market: { id: '2', title: 'WILL BITCOIN HIT $500K USD BEFORE 2030?', outcome: 'YES', odds: '62¢' },
+    timestamp: '2m ago',
+    likes: 42,
+    comments: 4,
+    reposts: 1,
   },
   {
     id: '3',
     type: 'comment',
-    user: { name: 'prediction_king', verified: true },
-    content: 'The La Liga race is getting intense! Real Madrid vs Barcelona showdown coming up. Market is undervaluing Barca imo.',
-    market: { id: '1', title: 'Who will be on top of La Liga at the end of Matchday 23 of 38?' },
-    timestamp: '6 hours ago',
-    likes: 67,
-    comments: 23,
+    user: { name: 'prediction_king', verified: true, accuracy: '71%' },
+    content: "Sam Altman's recent comments on cluster infrastructure verify the bear case compute bottlenecks. Power grid issues cannot support scaling requirements in this timeframe. Hedging my bets.",
+    market: { id: '1', title: 'WILL OPENAI RELEASE AGI NATIVELY BEFORE 2028?', odds: '74¢' },
+    timestamp: '12m ago',
+    likes: 104,
+    comments: 38,
     reposts: 15,
   },
   {
     id: '4',
     type: 'prediction',
-    user: { name: 'defi_degen' },
-    content: 'MegaETH hype is real. The tech is solid and the community is growing fast. $10B FDV is definitely achievable.',
-    market: { id: '5', title: 'MegaETH FDV to Exceed $10B?', outcome: 'YES' },
-    timestamp: '8 hours ago',
-    likes: 89,
-    comments: 34,
-    reposts: 21,
-  },
-  {
-    id: '5',
-    type: 'trade',
-    user: { name: 'market_maven', verified: true },
-    content: 'Selling my NO position on Bank of Japan rate change. Recent economic data suggests they might actually move this time.',
-    market: { id: '6', title: 'Will the Bank of Japan change interest rates?', outcome: 'NO' },
-    timestamp: '10 hours ago',
-    likes: 34,
-    comments: 8,
-    reposts: 4,
+    user: { name: 'defi_degen', accuracy: '59%' },
+    content: "Going max size on DECENTRALIZED PROTOCOL BUY A NATION STATE. Absurd? Intentionally degenerate? Yes. But there are already three treasury groups auditing island charters. Risk-adjust this.",
+    market: { id: '6', title: 'WILL A DECENTRALIZED AUTONOMOUS PROTOCOL PURCHASE A NATION STATE?', outcome: 'YES', odds: '8¢' },
+    timestamp: '34m ago',
+    likes: 198,
+    comments: 42,
+    reposts: 31,
   },
 ];
 
-const filters = ['All', 'Predictions', 'Trades', 'Comments', 'Following'];
+const filters = ['All Convictions', 'Predictions', 'Trades', 'Discussions'];
 
 const typeConfig = {
   prediction: {
-    bg: 'rgba(255,46,147,0.1)',
-    border: 'rgba(255,46,147,0.2)',
-    color: '#FF2E93',
-    label: 'Prediction',
+    color: 'text-pink-400 border-pink-500/20 bg-pink-500/5',
+    label: 'PREDICTION',
   },
   trade: {
-    bg: 'rgba(6,182,212,0.1)',
-    border: 'rgba(6,182,212,0.2)',
-    color: '#06B6D4',
-    label: 'Trade',
+    color: 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5',
+    label: 'TRADE ORDER',
   },
   comment: {
-    bg: 'rgba(124,58,237,0.1)',
-    border: 'rgba(124,58,237,0.2)',
-    color: '#7C3AED',
-    label: 'Comment',
+    color: 'text-cyan-400 border-cyan-500/20 bg-cyan-500/5',
+    label: 'DISCOURSE',
   },
 };
 
 const CrowdfeedPage = () => {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeFilter, setActiveFilter] = useState('All Convictions');
+  const [feedItems, setFeedItems] = useState(mockFeed);
+  const [newPostText, setNewPostText] = useState('');
+  const [activePostType, setActivePostType] = useState<'prediction' | 'comment'>('prediction');
+
+  const handlePostSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPostText.trim()) return;
+
+    const newFeed: FeedItem = {
+      id: Date.now().toString(),
+      type: activePostType,
+      user: { name: 'you_dtrader_0x', accuracy: '84%' },
+      content: newPostText,
+      timestamp: 'Just now',
+      likes: 0,
+      comments: 0,
+      reposts: 0,
+    };
+    setFeedItems((prev) => [newFeed, ...prev]);
+    setNewPostText('');
+  };
+
+  const filteredFeed = feedItems.filter((item) => {
+    if (activeFilter === 'All Convictions') return true;
+    if (activeFilter === 'Predictions') return item.type === 'prediction';
+    if (activeFilter === 'Trades') return item.type === 'trade';
+    if (activeFilter === 'Discussions') return item.type === 'comment';
+    return true;
+  });
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen text-secondary font-sans bg-[#0a0a0e] pb-20">
+      
+      {/* Background Soft Glow */}
+      <div className="absolute top-0 right-1/4 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none" />
+
+      <div className="max-w-3xl mx-auto px-6 pt-12 space-y-8 relative z-10">
+        
         {/* Header */}
-        <div className="mb-8">
-          <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] mb-2" style={{ color: '#7C3AED' }}>
-            Community
-          </p>
-          <h1 className="text-display font-display font-bold text-secondary mb-2 leading-tight">
-            Crowdfeed
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-purple-400">
+            Ecosystem Feed
+          </div>
+          <h1 className="text-3xl md:text-4xl font-display font-black text-white uppercase tracking-tight">
+            CROWDFEED DISCOURSE
           </h1>
-          <p className="text-sm text-muted font-sans font-medium">
-            See what traders are saying about the markets
+          <p className="text-sm text-muted font-normal">
+            Real-time narrative aggregates, crowdsourced predictions, and market convictions from uMarket.
           </p>
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-2 mb-8 overflow-x-auto no-scrollbar pb-2">
+        <div className="flex gap-2 pb-3 overflow-x-auto border-b border-white/[0.06] -mx-6 px-6 sm:mx-0 sm:px-0">
           {filters.map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`pill whitespace-nowrap ${activeFilter === filter ? 'pill-active' : 'pill-default'}`}
+              className={`px-4 py-2.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all whitespace-nowrap shrink-0 border ${
+                activeFilter === filter
+                  ? 'text-white bg-white/[0.08] border-white/[0.12] shadow-sm'
+                  : 'text-muted hover:text-white bg-white/[0.02] border-transparent hover:bg-white/[0.04]'
+              }`}
             >
               {filter}
             </button>
           ))}
         </div>
 
-        {/* Compose Box */}
-        <div className="glass rounded-3xl border border-white/[0.06] p-5 mb-6 shadow-elevated">
+        {/* Compose Form */}
+        <form onSubmit={handlePostSubmit} className="rounded-2xl border border-white/[0.08] p-6 bg-[#101016] shadow-xl">
           <div className="flex gap-4">
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-display font-bold flex-shrink-0 select-none"
-              style={{ background: 'linear-gradient(135deg, #7C3AED, #FF2E93)' }}
-            >
-              ?
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0 select-none">
+              0X
             </div>
-            <div className="flex-1">
+            
+            <div className="flex-1 space-y-4">
               <textarea
-                placeholder="Share your prediction or market insight..."
-                className="w-full resize-none border-0 focus:ring-0 text-secondary placeholder:text-muted/40 bg-transparent text-sm font-sans focus:outline-none leading-relaxed"
-                rows={2}
+                placeholder="Broadcast your narrative analysis or tactical prediction to the ecosystem..."
+                value={newPostText}
+                onChange={(e) => setNewPostText(e.target.value)}
+                className="w-full resize-none border-0 text-white placeholder:text-muted/30 bg-transparent text-xs md:text-sm font-sans focus:outline-none leading-relaxed min-h-[60px]"
+                rows={2.5}
               />
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/[0.05]">
-                <div className="flex items-center gap-1">
-                  <button className="p-2 rounded-full text-muted hover:text-secondary hover:bg-white/[0.05] transition-all">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </button>
-                  <button className="p-2 rounded-full text-muted hover:text-secondary hover:bg-white/[0.05] transition-all">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                    </svg>
-                  </button>
+              
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.05] text-[10px] font-mono">
+                <div className="flex items-center gap-2">
+                  <span className="text-muted">TYPE:</span>
+                  {(['prediction', 'comment'] as const).map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActivePostType(type)}
+                      className={`px-2.5 py-1 rounded-lg border text-[9px] font-bold uppercase transition-colors ${
+                        activePostType === type 
+                          ? 'bg-white/[0.08] text-white border-white/[0.12]' 
+                          : 'border-transparent text-muted hover:text-white'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
                 </div>
-                <button className="btn btn-primary px-6 py-2 text-sm font-semibold">
-                  Post
+                <button 
+                  type="submit" 
+                  className="px-5 py-2 rounded-lg font-bold uppercase text-[10px] bg-purple-500 hover:bg-purple-600 text-white transition-all shadow-md"
+                >
+                  BROADCAST INSIGHT
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </form>
 
-        {/* Feed Items */}
-        <div className="space-y-4">
-          {mockFeed.map((item) => {
-            const tc = typeConfig[item.type];
+        {/* Feed List */}
+        <div className="space-y-6">
+          {filteredFeed.map((item) => {
+            const config = typeConfig[item.type];
             return (
-              <TiltCard
+              <div
                 key={item.id}
-                className="card card-hover p-5"
+                className="rounded-2xl bg-[#101016] border border-white/[0.06] hover:border-white/[0.12] transition-all p-6 relative overflow-hidden font-sans"
               >
+                {/* Side highlight */}
+                <div className="absolute top-0 left-0 bottom-0 w-[3px] bg-gradient-to-b from-purple-500 to-pink-500" />
+                
                 <div className="flex gap-4">
-                  {/* Avatar */}
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white font-display font-black flex-shrink-0 select-none"
-                    style={{ background: 'linear-gradient(135deg, #7C3AED, #FF2E93)' }}
-                  >
+                  {/* User Profile */}
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-white font-mono font-bold flex items-center justify-center shrink-0 select-none">
                     {item.user.name.charAt(0).toUpperCase()}
                   </div>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    {/* User Info */}
-                    <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <span className="font-semibold text-secondary text-sm">@{item.user.name}</span>
-                      {item.user.verified && (
-                        <svg
-                          className="w-4 h-4"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                          style={{ color: '#7C3AED', filter: 'drop-shadow(0 0 4px rgba(124,58,237,0.4))' }}
-                        >
-                          <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
-                        </svg>
+                  <div className="flex-1 min-w-0 space-y-3">
+                    
+                    {/* User Info header */}
+                    <div className="flex items-center gap-2 flex-wrap text-[10px] font-mono">
+                      <span className="font-bold text-white text-xs">@{item.user.name}</span>
+                      {item.user.accuracy && (
+                        <span className="text-emerald-400 font-bold">({item.user.accuracy} Acc)</span>
                       )}
-                      <span className="text-xs text-muted">• {item.timestamp}</span>
-                      {/* Type badge */}
+                      <span className="text-muted">• {item.timestamp}</span>
+                      
                       <span
-                        className="ml-auto flex-shrink-0 text-[10px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full"
-                        style={{ background: tc.bg, border: `1px solid ${tc.border}`, color: tc.color }}
+                        className={`ml-auto text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${config.color}`}
                       >
-                        {tc.label}
+                        {config.label}
                       </span>
                     </div>
 
-                    {/* Text */}
-                    <p className="text-secondary text-sm font-sans leading-relaxed mb-4">{item.content}</p>
+                    {/* Content */}
+                    <p className="text-muted text-xs md:text-sm leading-relaxed">{item.content}</p>
 
-                    {/* Linked Market */}
+                    {/* Integrated Market Card snippet */}
                     {item.market && (
                       <Link
                         to={`/markets/${item.market.id}`}
-                        className="block rounded-2xl p-3.5 mb-4 transition-all duration-200 hover:border-white/10"
-                        style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.12)' }}
+                        className="block rounded-xl p-4 transition-all duration-200 bg-[#0a0a0e] border border-white/[0.04] hover:border-white/[0.1] relative group"
                       >
-                        <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-1">
-                          Prediction Market
-                        </p>
-                        <p className="text-sm font-semibold text-secondary leading-tight line-clamp-2">
+                        <div className="absolute top-0 bottom-0 left-0 w-[2px] bg-purple-500" />
+                        <div className="flex justify-between items-center text-[9px] font-mono font-bold text-muted uppercase tracking-wider mb-2">
+                          <span>Target Feed Outcome</span>
+                          <span className="text-white">{item.market.odds}</span>
+                        </div>
+                        <p className="text-xs font-bold text-white leading-snug uppercase tracking-tight font-mono">
                           {item.market.title}
                         </p>
                         {item.market.outcome && (
-                          <span
-                            className="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full"
-                            style={{ background: 'linear-gradient(135deg, #7C3AED, #FF2E93)', color: '#fff' }}
-                          >
-                            Bet: {item.market.outcome}
+                          <span className="inline-block mt-2.5 text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                            Position: {item.market.outcome}
                           </span>
                         )}
                       </Link>
                     )}
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-5 text-muted border-t border-white/[0.05] pt-3">
-                      <button className="flex items-center gap-1.5 hover:text-error transition-colors duration-200 group">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                        </svg>
-                        <span className="text-xs font-bold">{item.likes}</span>
+                    {/* Controls */}
+                    <div className="flex items-center gap-4 text-muted border-t border-white/[0.04] pt-3 text-[10px] font-mono font-bold">
+                      <button className="flex items-center gap-1 hover:text-emerald-400 transition-colors">
+                        ▲ UPVOTE ({item.likes})
                       </button>
-                      <button className="flex items-center gap-1.5 hover:text-purple transition-colors duration-200 group">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
-                        <span className="text-xs font-bold">{item.comments}</span>
-                      </button>
-                      <button className="flex items-center gap-1.5 hover:text-success transition-colors duration-200 group">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span className="text-xs font-bold">{item.reposts}</span>
-                      </button>
-                      <button className="flex items-center gap-1.5 hover:text-secondary transition-colors duration-200 ml-auto">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                        </svg>
+                      <button className="flex items-center gap-1 hover:text-white transition-colors">
+                        💬 DISCOURSE ({item.comments})
                       </button>
                     </div>
+
                   </div>
                 </div>
-              </TiltCard>
+              </div>
             );
           })}
         </div>
 
-        {/* Load More */}
-        <div className="text-center mt-8">
-          <button className="btn btn-outline px-8 py-2.5 font-semibold">
-            Load More
-          </button>
-        </div>
       </div>
     </div>
   );
